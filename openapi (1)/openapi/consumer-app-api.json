@@ -1,0 +1,1808 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "ProntoCabs Consumer App BFF API",
+    "description": "OpenAPI for all HTTP APIs used by the consumer app.\n\nThe browser calls Next.js Route Handlers (BFF). Most handlers proxy to Pronto\nbackend (`PRONTO_API_BASE_URL`, default `https://pronto-cabs.com/prontoapi/v1`).\n\n**Public URL shapes** (Next `basePath` is `/app`):\n- `/app/api/...` — local / default\n- `/app/__consumer/...` — production when nginx owns `/api` (rewrite → `/api/...`)\n\nPaths below are relative to the BFF base (without `/app`).\n\n**Auth:** Bearer JWT (`Authorization: Bearer <access_token>`).\n**Partner:** `X-Partner-Code` (often defaults to `annapurna` in handlers).\n\n**Shared Pronto proxy envelope** (most JSON endpoints):\n```json\n{ \"success\": true, \"status\": 200, \"data\": { } }\n```\nLocal failures often return `{ \"success\": false, \"message\": \"...\" }`.\n\nExternal (non-BFF) calls used by the app are listed under tags `external`.\n",
+    "version": "1.0.0",
+    "contact": {
+      "name": "ProntoCabs Consumer App"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000/app/__consumer",
+      "description": "Local Next BFF via __consumer rewrite (matches NEXT_PUBLIC_APP_API_PREFIX=/__consumer)"
+    },
+    {
+      "url": "http://localhost:3000/app/api",
+      "description": "Local Next BFF via /api"
+    },
+    {
+      "url": "https://prontocabs.in/app/__consumer",
+      "description": "Production-style BFF base (example host)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "auth",
+      "description": "OTP login"
+    },
+    {
+      "name": "partner",
+      "description": "Partner branding / profile"
+    },
+    {
+      "name": "user",
+      "description": "End-user profile and image"
+    },
+    {
+      "name": "enquiry",
+      "description": "Enquiry create/list, packages, terms"
+    },
+    {
+      "name": "booking",
+      "description": "Spot booking and booking history"
+    },
+    {
+      "name": "duty-slip",
+      "description": "Duty slip fetch and signed upload URL"
+    },
+    {
+      "name": "places",
+      "description": "Google Places via BFF (API key server-side)"
+    },
+    {
+      "name": "meta",
+      "description": "Deploy / version checks"
+    },
+    {
+      "name": "external",
+      "description": "Direct browser calls outside the BFF"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Access token from OTP verify (`token` / `access` / `access_token`)."
+      },
+      "partnerCode": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Partner-Code",
+        "description": "Partner referral code (e.g. annapurna)."
+      }
+    },
+    "parameters": {
+      "PartnerCodeHeader": {
+        "name": "X-Partner-Code",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "default": "annapurna"
+        },
+        "description": "Partner code; many handlers default to annapurna when omitted."
+      }
+    },
+    "schemas": {
+      "ProxySuccessEnvelope": {
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "example": 200
+          },
+          "data": {
+            "description": "Upstream JSON body (shape varies by endpoint).",
+            "nullable": true
+          }
+        }
+      },
+      "ProxyErrorEnvelope": {
+        "type": "object",
+        "required": [
+          "success",
+          "message"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": false
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          }
+        }
+      },
+      "LocationLatLng": {
+        "type": "object",
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "properties": {
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          }
+        }
+      },
+      "BookingLocation": {
+        "type": "object",
+        "required": [
+          "address"
+        ],
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "LoginOtpRequest": {
+        "type": "object",
+        "required": [
+          "mobile",
+          "partnerCode"
+        ],
+        "properties": {
+          "mobile": {
+            "type": "string",
+            "description": "E.164 preferred (client normalizes to +…).",
+            "example": "+919876543210"
+          },
+          "partnerCode": {
+            "type": "string",
+            "example": "annapurna"
+          },
+          "whatsapp_otp": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "LoginOtpVerifyRequest": {
+        "type": "object",
+        "required": [
+          "mobile",
+          "otp",
+          "partnerCode"
+        ],
+        "properties": {
+          "mobile": {
+            "type": "string"
+          },
+          "otp": {
+            "type": "string"
+          },
+          "partnerCode": {
+            "type": "string"
+          },
+          "whatsapp_otp": {
+            "type": "boolean",
+            "default": true
+          },
+          "name": {
+            "type": "string",
+            "default": "Consumer"
+          },
+          "apiKey": {
+            "type": "string",
+            "description": "Sent by client; BFF currently ignores."
+          },
+          "partnerId": {
+            "type": "integer",
+            "description": "Sent by client; BFF currently ignores."
+          }
+        }
+      },
+      "LoginOtpVerifyData": {
+        "type": "object",
+        "description": "Upstream auth payload (field names vary).",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "access": {
+            "type": "string"
+          },
+          "access_token": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "refresh": {
+            "type": "string"
+          },
+          "refresh_token": {
+            "type": "string"
+          },
+          "user": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "PartnerProfile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "base64_icon": {
+            "type": "string"
+          },
+          "vehicle_categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "about_info": {
+            "type": "string"
+          },
+          "mobile": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "whatsapp": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "highlights": {
+            "description": "string, string[], or structured pills object",
+            "nullable": true
+          },
+          "rating": {
+            "type": "string"
+          },
+          "segment": {
+            "type": "string"
+          },
+          "partnership_level": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "UserProfile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "full_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "mobile": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "whatsapp": {
+            "type": "string",
+            "nullable": true
+          },
+          "gender": {
+            "type": "string",
+            "nullable": true
+          },
+          "image_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "dob": {
+            "type": "string",
+            "nullable": true
+          },
+          "email_verified": {
+            "type": "boolean"
+          },
+          "whatsapp_verified": {
+            "type": "boolean"
+          },
+          "mobile_verified": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      },
+      "UserProfileUpdateRequest": {
+        "type": "object",
+        "required": [
+          "mobile"
+        ],
+        "properties": {
+          "mobile": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "whatsapp": {
+            "type": "string",
+            "nullable": true
+          },
+          "gender": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "EnquiryCreateRequest": {
+        "type": "object",
+        "required": [
+          "enquiry",
+          "trip_type",
+          "start_ts",
+          "start_location",
+          "start_location_address",
+          "passengers",
+          "luggage"
+        ],
+        "properties": {
+          "enquiry": {
+            "type": "string"
+          },
+          "trip_type": {
+            "type": "string",
+            "description": "e.g. one_way, round_trip, local, outstation, trip_share, new_outstation"
+          },
+          "start_ts": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "return_ts": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "start_location": {
+            "$ref": "#/components/schemas/LocationLatLng"
+          },
+          "start_location_address": {
+            "type": "string"
+          },
+          "drop_location": {
+            "$ref": "#/components/schemas/LocationLatLng"
+          },
+          "drop_location_address": {
+            "type": "string"
+          },
+          "vehicle_category": {
+            "type": "string"
+          },
+          "visit_locations": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "Optional [lat, lng] pairs for freeform enquiry."
+          },
+          "passengers": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "luggage": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "package_id": {
+            "type": "integer",
+            "description": "Set when enquiring from a package."
+          }
+        }
+      },
+      "EnquiryListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "enquiry_id": {
+            "type": "integer"
+          },
+          "enquiry": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "trip_type": {
+            "type": "string"
+          },
+          "start_location_address": {
+            "type": "string"
+          },
+          "drop_location_address": {
+            "type": "string"
+          },
+          "start_ts": {
+            "type": "string"
+          },
+          "return_ts": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "package_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "booking": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "EnquiryPackage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "package_name": {
+            "type": "string"
+          },
+          "base_cost": {
+            "type": "number"
+          },
+          "is_corporate": {
+            "type": "boolean"
+          },
+          "is_visible_to_customer": {
+            "type": "boolean"
+          },
+          "category": {
+            "type": "string",
+            "nullable": true
+          },
+          "car_model": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "package_data": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "serving_cities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "nullable": true
+          },
+          "terms_and_conditions": {
+            "type": "string",
+            "nullable": true
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bookings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "EnquiryPackagesData": {
+        "type": "object",
+        "properties": {
+          "packages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnquiryPackage"
+            }
+          }
+        }
+      },
+      "EnquiryTermsData": {
+        "type": "object",
+        "properties": {
+          "terms": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "BookingCreateRequest": {
+        "type": "object",
+        "required": [
+          "package_id",
+          "start_ts",
+          "start_location"
+        ],
+        "properties": {
+          "package_id": {
+            "type": "integer"
+          },
+          "start_ts": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "return_ts": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Required for some outstation packages."
+          },
+          "start_location": {
+            "$ref": "#/components/schemas/BookingLocation"
+          },
+          "drop_location": {
+            "$ref": "#/components/schemas/BookingLocation"
+          },
+          "visit_locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookingLocation"
+            }
+          },
+          "passengers": {
+            "type": "integer"
+          },
+          "luggage": {
+            "type": "integer"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      },
+      "BookingCreateData": {
+        "type": "object",
+        "properties": {
+          "booking_id": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      },
+      "BookingHistoryItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "booking_id": {
+            "type": "integer"
+          },
+          "booking_number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "cost_details": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "DutySlipTripDetails": {
+        "type": "object",
+        "properties": {
+          "booking_id": {
+            "type": "integer"
+          },
+          "trip_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "passenger_name": {
+            "type": "string"
+          },
+          "start_address": {
+            "type": "string"
+          },
+          "drop_address": {
+            "type": "string"
+          },
+          "start_date_booked": {
+            "type": "string"
+          },
+          "start_time_booked": {
+            "type": "string"
+          },
+          "start_datetime": {
+            "type": "string"
+          },
+          "end_datetime": {
+            "type": "string"
+          },
+          "start_odometer": {
+            "type": "number",
+            "nullable": true
+          },
+          "end_odometer": {
+            "type": "number",
+            "nullable": true
+          },
+          "vehicle_number": {
+            "type": "string"
+          },
+          "vehicle_category": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "DutySlipGetData": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "pending"
+            ]
+          },
+          "trip_details": {
+            "$ref": "#/components/schemas/DutySlipTripDetails"
+          },
+          "duty_slip_url": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "DutySlipPostRequest": {
+        "type": "object",
+        "required": [
+          "booking_id"
+        ],
+        "properties": {
+          "booking_id": {
+            "type": "integer"
+          }
+        }
+      },
+      "DutySlipPostData": {
+        "type": "object",
+        "properties": {
+          "upload_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Signed URL; client PUTs PDF directly (not via BFF)."
+          }
+        }
+      },
+      "PlaceSuggestion": {
+        "type": "object",
+        "properties": {
+          "placeId": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "primaryText": {
+            "type": "string"
+          },
+          "secondaryText": {
+            "type": "string"
+          }
+        }
+      },
+      "PlaceDetails": {
+        "type": "object",
+        "properties": {
+          "placeId": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          }
+        }
+      },
+      "VersionData": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "example": "1.0"
+          }
+        }
+      },
+      "GoogleTranslateRequest": {
+        "type": "object",
+        "required": [
+          "q",
+          "target"
+        ],
+        "properties": {
+          "q": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "target": {
+            "type": "string",
+            "description": "Target language code (e.g. hi, mr). Skipped for en."
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/auth/login-otp": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Request login OTP",
+        "description": "BFF → `POST {PRONTO_API_BASE_URL}/user/auth/login/otp/`\nForwards `X-Partner-Code` (lowercased partner code).\n",
+        "operationId": "postLoginOtp",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginOtpRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Upstream success/error wrapped in proxy envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProxySuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing mobile or partnerCode",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProxyErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Proxy failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProxyErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login-otp-verify": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Verify login OTP",
+        "description": "BFF → `POST {PRONTO_API_BASE_URL}/user/auth/login/otp-verify/`\n",
+        "operationId": "postLoginOtpVerify",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginOtpVerifyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tokens + user in `data`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProxySuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/LoginOtpVerifyData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing mobile, otp, or partnerCode",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProxyErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/partner/profile": {
+      "get": {
+        "tags": [
+          "partner"
+        ],
+        "summary": "Get partner profile / branding",
+        "description": "BFF → `GET {PRONTO_API_BASE_URL}/user/partner`\n(`PRONTO_PARTNER_PROFILE_PATH`). Used on login, dashboard, packages, support.\n",
+        "operationId": "getPartnerProfile",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerCodeHeader"
+          }
+        ],
+        "security": [
+          {},
+          {
+            "bearerAuth": [],
+            "partnerCode": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Partner profile in `data`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProxySuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PartnerProfile"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/profile": {
+      "get": {
+        "tags": [
+          "user"
+        ],
+        "summary": "Get end-user profile",
+        "description": "BFF → `GET {PRONTO_API_BASE_URL}/user/user/profile/`",
+        "operationId": "getUserProfile",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerCodeHeader"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [],
+            "partnerCode": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profile in `data`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProxySuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/UserProfile"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "user"
+        ],
+        "summary": "Update end-user profile",
+        "description": "BFF → `PUT {PRONTO_API_BASE_URL}/user/user/profile/`",
+        "operationId": "putUserProfile",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerCodeHeader"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [],
+            "partnerCode": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserProfileUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated profile envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProxySuccessEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/data/image": {
+      "get": {
+        "tags": [
+          "user"
+        ],
+        "summary": "Download user profile image",
+        "description": "BFF → `GET {PRONTO_API_BASE_URL}/user/data/image/?object_id=&size=`\nSuccess returns **binary image** (not JSON envelope).\n",
+        "operationId": "getUserImage",
+        "parameters": [
+          {
+            "name": "object_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "large"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PartnerCodeHeader"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [],
+            "partnerCode": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Image bytes",
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing/invalid object_id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProxyErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "user"
+        ],
+        "summary": "Upload user profile image",
+        "description": "BFF → `PUT {PRONTO_API_BASE_URL}/user/data/image/` with multipart form.",
+        "operationId": "putUserImage",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerCodeHeader"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [],
+            "partnerCode": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "image"
+                ],
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "image/* ≤ 5MB"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Upload result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProxySuccessEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/enquiry": {
+      "get": {
+        "tags": [
+          "enquiry"
+        ],
+        "summary": "List user enquiries",
+        "description": "BFF → `GET {PRONTO_API_BASE_URL}/user/enquiry/` (+ optional query passthrough).\n",
+        "operationId": "listEnquiries",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerCodeHeader"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [],
+            "partnerCode": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`data` may be an array or an object with `results` / `items` / `enquiries` / `data`.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProxySuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "oneOf": [
+                            {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/EnquiryListItem"
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": true
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "enquiry"
+        ],
+        "summary": "Create enquiry",
+        "description": "BFF → `POST {PRONTO_API_BASE_URL}/user/enquiry/` (body passthrough).",
+        "operationId": "createEnquiry",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerCodeHeader"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [],
+            "partnerCode": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnquiryCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Created enquiry envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProxySuccessEnvelope"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created (if upstream returns 201)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProxySuccessEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/enquiry/packages": {
+      "get": {
+        "tags": [
+          "enquiry"
+        ],
+        "summary": "List customer-visible packages for user partner",
+        "description": "BFF → `GET {PRONTO_API_BASE_URL}/user/enquiry/packages/`\n\nUpstream filters: same partner as JWT user, `is_visible_to_customer=true`,\n`is_deleted=false`, plus required route fields (local→source; else source+destination).\nConsumer client also drops outdated trip-share schedules.\n",
+        "operationId": "listEnquiryPackages",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerCodeHeader"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [],
+            "partnerCode": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Packages list in `data.packages`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProxySuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/EnquiryPackagesData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/enquiry/terms": {
+      "get": {
+        "tags": [
+          "enquiry"
+        ],
+        "summary": "Get proforma terms for trip type",
+        "description": "BFF → `GET {PRONTO_API_BASE_URL}/user/enquiry/terms/?trip_type=&car_category=`",
+        "operationId": "getEnquiryTerms",
+        "parameters": [
+          {
+            "name": "trip_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "car_category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Normalized kebab-case category"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PartnerCodeHeader"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [],
+            "partnerCode": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Terms payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProxySuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/EnquiryTermsData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/booking": {
+      "post": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "Create spot booking from package",
+        "description": "BFF → `POST {PRONTO_API_BASE_URL}/user/booking/` (body passthrough).",
+        "operationId": "createBooking",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerCodeHeader"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [],
+            "partnerCode": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Booking created; client reads `data.booking_id`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProxySuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/BookingCreateData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/booking-history": {
+      "get": {
+        "tags": [
+          "booking"
+        ],
+        "summary": "List booking history (paginated by offset)",
+        "description": "BFF → `GET {PRONTO_API_BASE_URL}/user/booking-history/?offset=`",
+        "operationId": "listBookingHistory",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "0"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PartnerCodeHeader"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [],
+            "partnerCode": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`data` is an array or `{ bookings|results|data: [...] }`.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProxySuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "oneOf": [
+                            {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/BookingHistoryItem"
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": true
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/duty-slip": {
+      "get": {
+        "tags": [
+          "duty-slip"
+        ],
+        "summary": "Get duty slip status / details for a booking",
+        "description": "BFF → `GET {PRONTO_API_BASE_URL}/user/duty-slip/?booking_id=`",
+        "operationId": "getDutySlip",
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PartnerCodeHeader"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Duty slip payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProxySuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/DutySlipGetData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "duty-slip"
+        ],
+        "summary": "Request signed PDF upload URL",
+        "description": "BFF → `POST {PRONTO_API_BASE_URL}/user/duty-slip/`\nClient then PUTs the PDF to `data.upload_url` (external, not BFF).\n",
+        "operationId": "postDutySlipUploadUrl",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DutySlipPostRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed upload URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProxySuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/DutySlipPostData"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/autocomplete": {
+      "get": {
+        "tags": [
+          "places"
+        ],
+        "summary": "Places autocomplete",
+        "description": "BFF → Google Place Autocomplete.\nReturns empty `data: []` when `input` length &lt; 3.\n",
+        "operationId": "placesAutocomplete",
+        "parameters": [
+          {
+            "name": "input",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Suggestions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PlaceSuggestion"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/details": {
+      "get": {
+        "tags": [
+          "places"
+        ],
+        "summary": "Place details by placeId",
+        "description": "BFF → Google Place Details (`formatted_address`, geometry).",
+        "operationId": "placesDetails",
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Place details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PlaceDetails"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing placeId",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProxyErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/version": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "BFF deploy / version check",
+        "description": "Local handler; no upstream. Useful for `curl .../version`.",
+        "operationId": "getVersion",
+        "responses": {
+          "200": {
+            "description": "Version payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/VersionData"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/google-translate/v2": {
+      "post": {
+        "tags": [
+          "external"
+        ],
+        "summary": "Google Translate (browser → Google)",
+        "description": "**Not a BFF route.** Called from `TranslationContext` as\n`POST https://translation.googleapis.com/language/translate/v2?key=...`\nThis path is a documentation placeholder only.\n",
+        "operationId": "googleTranslateV2",
+        "servers": [
+          {
+            "url": "https://translation.googleapis.com/language/translate"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleTranslateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Google Translate response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "translations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "translatedText": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/duty-slip-upload": {
+      "put": {
+        "tags": [
+          "external"
+        ],
+        "summary": "Upload duty-slip PDF to signed URL",
+        "description": "**Not a BFF route.** Client PUTs `application/pdf` body to the\n`upload_url` returned by `POST /duty-slip`.\n",
+        "operationId": "putDutySlipPdf",
+        "servers": [
+          {
+            "url": "{uploadUrl}",
+            "variables": {
+              "uploadUrl": {
+                "default": "https://storage.example/signed-url"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/pdf": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Upload accepted (storage-dependent)"
+          },
+          "201": {
+            "description": "Upload created (storage-dependent)"
+          }
+        }
+      }
+    }
+  }
+}

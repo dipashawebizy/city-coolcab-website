@@ -1,0 +1,3186 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B0C0D">
+  <title>City Coolcab Booking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      /* Brand & Design System Palette */
+      --lime: #C6F400;
+      --lime-hover: #D4FA26;
+      --lime-soft: #EEF8BF;
+      --black: #0B0C0D;
+      --charcoal: #151617;
+      --charcoal-glass: rgba(21, 22, 23, 0.88);
+      --road-hero: #101112;
+      --road-about: #0F1011;
+      --off-white: #F4F6EF;
+      --soft-grey: #C3C8BC;
+      --page-bg: #F7F8F3;
+      --surface: #FFFFFF;
+      --surface-tint: #EEF0E8;
+      --ink: #14161A;
+      --body-grey: #3A3F37;
+      --muted: #5C6258;
+      --line: #D4D8CC;
+      --line-dark: #0B0C0D;
+      --error: #A12720;
+      --error-bg: #FDF0EF;
+
+      /* Layout tokens */
+      --header-height: 82px;
+      --drawer-width: min(530px, 88vw);
+      --max-w: 1180px;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+      --font-sans: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-display: "Space Grotesk", "DM Sans", system-ui, sans-serif;
+
+      font: 16px/1.5 var(--font-sans);
+      color: var(--ink);
+      background: var(--page-bg);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; scroll-padding-top: 110px; }
+    body {
+      margin: 0;
+      background: var(--page-bg);
+      color: var(--ink);
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+    h2 { font-size: clamp(1.65rem, 3.6vw, 2.35rem); font-weight: 700; }
+    button, a, input, select, textarea, summary { touch-action: manipulation; }
+    :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+    main :focus-visible { outline-color: var(--black); box-shadow: 0 0 0 4px var(--lime); }
+
+    .wrap {
+      width: min(100% - 32px, var(--max-w));
+      margin-inline: auto;
+    }
+    .page-content { container-type: inline-size; }
+
+    /* ============================================================
+       HEADER & TRANSLUCENT CHARCOAL NAV PILL
+       ============================================================ */
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: transparent;
+      padding-block: 12px 10px;
+      pointer-events: none;
+    }
+    .top-pill {
+      pointer-events: auto;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 60px;
+      padding: 6px 8px 6px 12px;
+      background: var(--charcoal-glass);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      backdrop-filter: blur(16px) saturate(140%);
+      border: 1px solid rgba(244, 246, 239, 0.14);
+      border-radius: var(--radius-pill);
+      box-shadow: 0 12px 32px rgba(11, 12, 13, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      color: var(--off-white);
+    }
+
+    /* Brand */
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--off-white);
+      text-decoration: none;
+      flex-shrink: 0;
+      padding-right: 4px;
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--lime);
+      color: var(--black);
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(198, 244, 0, 0.25);
+    }
+    .brand-text { display: grid; line-height: 1.08; }
+    .brand strong {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--off-white);
+      white-space: nowrap;
+    }
+    .brand span {
+      font-size: 0.67rem;
+      color: var(--soft-grey);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    /* Primary Navbar */
+    .site-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .nav-list {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .nav-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .nav-link,
+    .nav-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 38px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--off-white);
+      font: 500 0.855rem/1 var(--font-sans);
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease;
+    }
+    .nav-link:hover,
+    .nav-trigger:hover,
+    .nav-item.open > .nav-trigger,
+    .nav-item:focus-within > .nav-trigger {
+      background: rgba(244, 246, 239, 0.1);
+      color: var(--lime);
+    }
+    .chevron {
+      width: 12px;
+      height: 12px;
+      opacity: 0.78;
+      transition: transform 180ms ease;
+      flex-shrink: 0;
+    }
+    .nav-item.open > .nav-trigger .chevron,
+    .has-submenu.open > .submenu-trigger .chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Dropdown menus (Level 1) */
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 12px);
+      left: 0;
+      min-width: 236px;
+      padding: 8px;
+      list-style: none;
+      margin: 0;
+      background: var(--charcoal);
+      border: 1px solid rgba(198, 244, 0, 0.24);
+      border-radius: 16px;
+      box-shadow: 0 22px 48px rgba(11, 12, 13, 0.55), 0 0 0 1px rgba(11, 12, 13, 0.8);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px) scale(0.98);
+      transform-origin: top left;
+      transition: opacity 160ms ease, transform 180ms ease, visibility 160ms;
+      z-index: 60;
+    }
+    /* Invisible hover bridge so moving mouse into dropdown doesn't close it */
+    .dropdown-menu::before {
+      content: "";
+      position: absolute;
+      inset: -14px 0 auto 0;
+      height: 14px;
+    }
+    .nav-item.open > .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+    @media (hover: hover) and (min-width: 1081px) {
+      .nav-item.has-dropdown:hover > .dropdown-menu,
+      .nav-item.has-dropdown:focus-within > .dropdown-menu {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0) scale(1);
+      }
+      .has-submenu:hover > .submenu,
+      .has-submenu:focus-within > .submenu {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(0);
+      }
+      .has-submenu:hover > .submenu-trigger .chevron-right {
+        transform: translateX(2px);
+        color: var(--lime);
+      }
+    }
+
+    .dropdown-menu a,
+    .submenu-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--off-white);
+      font: 500 0.875rem/1.3 var(--font-sans);
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .dropdown-menu a:hover,
+    .submenu-trigger:hover,
+    .has-submenu.open > .submenu-trigger {
+      background: rgba(198, 244, 0, 0.14);
+      color: var(--lime);
+    }
+    .menu-item-meta {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .menu-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+    .menu-copy {
+      display: grid;
+      gap: 1px;
+    }
+    .menu-copy small {
+      font-size: 0.72rem;
+      color: var(--soft-grey);
+      font-weight: 400;
+      line-height: 1.25;
+    }
+    .chevron-right {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+      opacity: 0.7;
+      transition: transform 150ms ease, color 150ms ease;
+    }
+    .menu-divider {
+      height: 1px;
+      margin: 6px 8px;
+      background: rgba(244, 246, 239, 0.1);
+    }
+
+    /* Subcategories (Level 2 Flyout) */
+    .has-submenu { position: relative; }
+    .submenu {
+      position: absolute;
+      top: -8px;
+      left: calc(100% + 10px);
+      min-width: 224px;
+      padding: 8px;
+      list-style: none;
+      margin: 0;
+      background: var(--charcoal);
+      border: 1px solid rgba(198, 244, 0, 0.24);
+      border-radius: 16px;
+      box-shadow: 0 22px 48px rgba(11, 12, 13, 0.58);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(-6px);
+      transition: opacity 150ms ease, transform 170ms ease, visibility 150ms;
+      z-index: 70;
+    }
+    .submenu::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 -12px;
+      width: 12px;
+    }
+    .has-submenu.open > .submenu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+    }
+    .submenu-label {
+      padding: 5px 12px 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--lime);
+    }
+    .dropdown-menu-right {
+      left: auto;
+      right: 0;
+      transform-origin: top right;
+    }
+
+    /* Header Right Actions */
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .top-actions .button {
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.83rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    #login-button {
+      background: transparent;
+      border: 1px solid rgba(244, 246, 239, 0.28);
+      color: var(--off-white);
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #login-button:hover:not(:disabled) {
+      background: var(--off-white);
+      border-color: var(--off-white);
+      color: var(--black);
+      box-shadow: none;
+    }
+    .nav-cta-book {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 0 15px;
+      border-radius: var(--radius-pill);
+      background: var(--lime);
+      color: var(--black);
+      font: 700 0.84rem/1 var(--font-sans);
+      text-decoration: none;
+      white-space: nowrap;
+      border: 1px solid var(--lime);
+      transition: background 150ms ease, transform 150ms ease;
+    }
+    .nav-cta-book:hover {
+      background: var(--lime-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Mobile Hamburger */
+    .menu-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid rgba(244, 246, 239, 0.22);
+      border-radius: var(--radius-pill);
+      background: rgba(244, 246, 239, 0.08);
+      color: var(--off-white);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .menu-toggle:hover { border-color: var(--lime); color: var(--lime); }
+
+    /* ============================================================
+       GENERIC BUTTONS
+       ============================================================ */
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      min-height: 46px;
+      padding: 10px 20px;
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-pill);
+      color: inherit;
+      font: 700 0.94rem/1 var(--font-sans);
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 140ms ease, background 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    }
+    .button.dark {
+      background: var(--black);
+      color: var(--off-white);
+      border-color: var(--black);
+    }
+    .button.dark:hover:not(:disabled) {
+      background: var(--charcoal);
+      color: var(--lime);
+      transform: translateY(-1px);
+    }
+    .button.primary {
+      background: var(--lime);
+      color: var(--black);
+      border-color: var(--black);
+      box-shadow: 0 3px 0 var(--black);
+    }
+    .button.primary:hover:not(:disabled) {
+      background: var(--lime-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 var(--black);
+    }
+    .button.primary:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 var(--black);
+    }
+    .button.outline {
+      border-color: var(--black);
+      background: transparent;
+      color: var(--ink);
+    }
+    .button.outline:hover:not(:disabled) {
+      background: var(--black);
+      color: var(--off-white);
+    }
+    button:disabled, select:disabled { opacity: 0.5; cursor: default; transform: none; box-shadow: none; }
+
+    /* ============================================================
+       MAIN SECTIONS (Full-bleed Hero + Constrained Light Body)
+       ============================================================ */
+    main { width: 100%; }
+    main > section:not(.hero):not(.contact):not(#book) {
+      width: min(100% - 32px, var(--max-w));
+      margin-inline: auto;
+      padding-block: 48px 0;
+    }
+
+    /* HERO — Black #0B0C0D + Road Strip #101112 + Checker Kerb #C6F400 */
+    .hero {
+      position: relative;
+      margin-top: calc(var(--header-height) * -1);
+      padding-top: calc(var(--header-height) + 46px);
+      padding-bottom: 0;
+      background-color: var(--black);
+      background-image:
+        radial-gradient(circle at 84% 18%, rgba(198, 244, 0, 0.14) 0%, rgba(198, 244, 0, 0) 42%),
+        radial-gradient(circle at 12% 72%, rgba(198, 244, 0, 0.06) 0%, rgba(198, 244, 0, 0) 38%),
+        linear-gradient(rgba(244, 246, 239, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(244, 246, 239, 0.03) 1px, transparent 1px);
+      background-size: auto, auto, 56px 56px, 56px 56px;
+      color: var(--off-white);
+      overflow: hidden;
+    }
+    .hero-inner {
+      width: min(100% - 32px, var(--max-w));
+      margin-inline: auto;
+      padding-bottom: 42px;
+      position: relative;
+      z-index: 2;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--lime);
+      color: var(--black);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--black);
+    }
+    .hero h1 {
+      margin-top: 20px;
+      max-width: 15ch;
+      font-size: clamp(2.45rem, 6.2vw, 4.35rem);
+      font-weight: 700;
+      color: var(--off-white);
+      letter-spacing: -0.035em;
+    }
+    .hero em {
+      font-style: normal;
+      color: var(--lime);
+      position: relative;
+      display: inline-block;
+    }
+    .hero em::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0.04em;
+      height: 0.11em;
+      background: var(--lime);
+      border-radius: 2px;
+      opacity: 0.4;
+    }
+    .lead {
+      margin-top: 16px;
+      max-width: 52ch;
+      color: var(--soft-grey);
+      font-size: clamp(1rem, 1.8vw, 1.15rem);
+      line-height: 1.55;
+    }
+
+    /* Hero Service Cards (Charcoal #151617 panels with lime pin & hover) */
+    .service-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 34px;
+    }
+    .service-card {
+      position: relative;
+      display: grid;
+      gap: 8px;
+      text-align: left;
+      background: var(--charcoal);
+      color: var(--off-white);
+      border: 1px solid rgba(244, 246, 239, 0.12);
+      border-radius: var(--radius-lg);
+      padding: 22px 22px 20px;
+      cursor: pointer;
+      font: inherit;
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+    }
+    .service-card::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 0 4px rgba(198, 244, 0, 0.18);
+      margin-bottom: 4px;
+    }
+    .service-card:hover:not(:disabled) {
+      border-color: var(--lime);
+      background: #1B1D1F;
+      transform: translateY(-3px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+    .service-card strong {
+      font-family: var(--font-display);
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: var(--off-white);
+      letter-spacing: -0.02em;
+    }
+    .service-card span {
+      color: var(--soft-grey);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+    .service-card .card-action {
+      margin-top: 6px;
+      color: var(--lime);
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Road Strip (#101112) with Neon Lime Dashes + Checker Kerb */
+    .road-strip {
+      position: relative;
+      height: 50px;
+      background: var(--road-hero);
+      border-top: 1px solid rgba(244, 246, 239, 0.1);
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    .road-dashes {
+      width: 100%;
+      height: 4px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        var(--lime) 0px,
+        var(--lime) 42px,
+        transparent 42px,
+        transparent 80px
+      );
+      background-size: 160px 100%;
+      background-repeat: repeat-x;
+      opacity: 0.92;
+      animation: road-scroll 4.5s linear infinite;
+    }
+    @keyframes road-scroll {
+      from { background-position: 0 0; }
+      to { background-position: -160px 0; }
+    }
+    .road-cab {
+      position: absolute;
+      left: max(8%, 40px);
+      top: 50%;
+      transform: translateY(-60%);
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65));
+    }
+    .checker-kerb {
+      height: 12px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          var(--lime) 0 18px,
+          var(--black) 18px 36px
+        );
+      border-top: 1px solid var(--black);
+      border-bottom: 1px solid var(--black);
+    }
+    .motto-band {
+      background: var(--lime);
+      color: var(--black);
+      padding: 10px 16px;
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border-bottom: 1.5px solid var(--black);
+      overflow: hidden;
+    }
+    .motto-track {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px 26px;
+      width: min(100%, var(--max-w));
+      margin-inline: auto;
+    }
+    .motto-track span {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+    .motto-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--black);
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       BOOKING SECTION — DYNAMIC SERVICE BACKGROUNDS
+       ============================================================ */
+       #book {
+    position: relative;
+    width: 100%;
+    padding-block: 56px 60px;
+    background: #F5F7F1;
+    overflow: hidden;
+    border-bottom: 1.5px solid var(--line);
+}
+
+    .book-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+.book-bg-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(1.02);
+    transition: opacity 450ms ease, transform 600ms ease;
+}
+
+.book-bg-layer svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+    
+/* Show the selected service illustration */
+#book[data-active-service="airport"] .book-bg-airport,
+#book[data-active-service="local"] .book-bg-local,
+#book[data-active-service="outstation"] .book-bg-outstation {
+    opacity: 1;
+    transform: scale(1);
+}
+.book-bg-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(
+            90deg,
+            rgba(247,248,243,0.90) 0%,
+            rgba(247,248,243,0.72) 48%,
+            rgba(247,248,243,0.48) 100%
+        );
+    pointer-events: none;
+}
+
+#book::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 7px;
+    background: repeating-linear-gradient(
+        90deg,
+        var(--lime) 0 18px,
+        var(--black) 18px 36px
+    );
+    z-index: 3;
+    pointer-events: none;
+}
+    .book-inner {
+      position: relative;
+      z-index: 2;
+      width: min(100% - 32px, var(--max-w));
+      margin-inline: auto;
+    }
+    .book-heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+   
+#book .section-heading h2 {
+    color: #14161A;
+    text-shadow: none;
+}
+
+#book .section-heading h2::before {
+    border-color: #14161A;
+}
+
+#book .section-heading p {
+    color: #50574B;
+}
+
+/* Selected service indicator */
+.service-mode-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 16px;
+    border-radius: 999px;
+
+    background: #FFFFFF;
+    border: 1.5px solid #14161A;
+    color: #14161A;
+
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+
+    box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+}
+
+.service-mode-pill::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #8AB500;
+    box-shadow: 0 0 0 3px rgba(138,181,0,0.15);
+}
+
+    #book .panel {
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      border-color: var(--black);
+    }
+    #book .fare-conditions {
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.36);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .book-bg-layer { transition: none; transform: none; }
+    }
+
+    /* ============================================================
+       LIGHT PAGE SECTIONS (#F7F8F3) — BOOKING & PACKAGE FARES
+       ============================================================ */
+    .section-heading {
+      margin-bottom: 22px;
+    }
+    .section-heading h2 {
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-heading h2::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--lime);
+      border: 2px solid var(--black);
+      flex-shrink: 0;
+    }
+    .section-heading p {
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: 0.96rem;
+    }
+    .section-heading .actions { margin-top: 14px; }
+
+    .booking-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1.5px solid var(--line-dark);
+      border-radius: var(--radius-lg);
+      padding: clamp(18px, 3vw, 28px);
+      box-shadow: 0 6px 0 rgba(11, 12, 13, 0.06);
+    }
+
+    /* Segmented Control */
+    .segments {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      border: 1.5px solid var(--line-dark);
+      border-radius: var(--radius-pill);
+      padding: 5px;
+      margin-bottom: 22px;
+      background: var(--page-bg);
+    }
+    .segments button {
+      min-height: 44px;
+      border: 0;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--body-grey);
+      font: 700 0.92rem/1 var(--font-sans);
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease;
+    }
+    .segments button:hover:not(:disabled):not([aria-pressed="true"]) {
+      background: var(--surface-tint);
+      color: var(--ink);
+    }
+    .segments button[aria-pressed="true"] {
+      background: var(--black);
+      color: var(--lime);
+      box-shadow: 0 2px 6px rgba(11, 12, 13, 0.22);
+    }
+
+    fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .fields label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      color: var(--ink);
+    }
+    .fields label, legend {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .fields .full { grid-column: 1 / -1; }
+
+    input, textarea, select {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 13px;
+      border: 1.5px solid #C5CABD;
+      border-radius: var(--radius-sm);
+      background: var(--page-bg);
+      color: var(--ink);
+      font: 500 0.96rem/1.4 var(--font-sans);
+      transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+    }
+    input:hover:not(:disabled), textarea:hover:not(:disabled), select:hover:not(:disabled) {
+      border-color: var(--muted);
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--black);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--lime);
+    }
+    input::placeholder, textarea::placeholder { color: #7B8276; }
+    textarea { resize: vertical; }
+
+    .radios {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .radios label {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      border: 1.5px solid #C5CABD;
+      border-radius: var(--radius-pill);
+      padding: 8px 16px;
+      min-height: 42px;
+      background: var(--page-bg);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    .radios label:hover { border-color: var(--black); }
+    .radios label:has(input:checked) {
+      background: var(--lime-soft);
+      border-color: var(--black);
+      color: var(--black);
+    }
+    .radios input {
+      width: auto;
+      min-height: auto;
+      margin: 0;
+      accent-color: var(--black);
+    }
+
+    small, .note {
+      color: var(--muted);
+      font-size: 0.83rem;
+      font-weight: 400;
+      line-height: 1.45;
+    }
+
+    /* Extras accordion */
+    .extras {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .extras summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--ink);
+      list-style-position: inside;
+    }
+    .extras summary:hover { color: var(--black); }
+    .extras summary span { color: var(--muted); font-weight: 400; }
+    .extras .fields { margin-top: 14px; }
+
+    #trip-form .actions { margin-top: 20px; }
+    #book-button { padding-inline: 28px; }
+
+    .error {
+      color: var(--error);
+      background: var(--error-bg);
+      border: 1px solid rgba(161, 39, 32, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+    .error:empty, .note:empty { display: none; }
+
+    .trip-result {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--charcoal);
+      border: 1.5px solid var(--black);
+      border-left: 4px solid var(--lime);
+      color: var(--lime);
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    /* Package Fares Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1.5px solid var(--black);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      box-shadow: 0 6px 0 rgba(11, 12, 13, 0.06);
+    }
+    table {
+      width: 100%;
+      min-width: 520px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th, td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    thead th {
+      background: var(--black);
+      color: var(--off-white);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      border-bottom: 2px solid var(--lime);
+    }
+    tbody tr { transition: background 120ms ease; }
+    tbody tr:hover { background: var(--lime-soft); }
+    tbody tr:last-child td { border-bottom: 0; }
+    td { color: var(--body-grey); font-size: 0.94rem; font-variant-numeric: tabular-nums; }
+    td:first-child { font-weight: 700; color: var(--ink); }
+    td .button.outline {
+      min-height: 36px;
+      padding: 0 14px;
+      font-size: 0.84rem;
+    }
+
+    /* Contact Section */
+    .contact {
+      position: relative;
+      width: min(100% - 32px, var(--max-w));
+      margin: 52px auto 0;
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--charcoal);
+      color: var(--off-white);
+      padding: clamp(24px, 4vw, 36px) clamp(24px, 4vw, 36px) calc(clamp(24px, 4vw, 36px) + 6px);
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--black);
+      overflow: hidden;
+      box-shadow: 0 16px 36px rgba(11, 12, 13, 0.14);
+    }
+    .contact::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 8px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--lime) 0 18px,
+        var(--road-about) 18px 36px
+      );
+    }
+    .contact h2 { color: var(--off-white); }
+    .contact p {
+      margin-top: 8px;
+      font-family: var(--font-display);
+      font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+      font-weight: 700;
+      color: var(--lime);
+      letter-spacing: -0.01em;
+    }
+    .contact .actions { margin: 0; position: relative; z-index: 1; }
+    .contact .button.primary {
+      border-color: var(--lime);
+      box-shadow: none;
+    }
+    .contact .button.outline {
+      border-color: rgba(244, 246, 239, 0.4);
+      color: var(--off-white);
+    }
+    .contact .button.outline:hover:not(:disabled) {
+      background: var(--off-white);
+      border-color: var(--off-white);
+      color: var(--black);
+    }
+
+    /* Footer */
+    footer {
+      width: min(100% - 32px, var(--max-w));
+      margin: 40px auto 0;
+      padding: 20px 0 36px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.875rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    footer::after {
+      content: "Since 1997 · Navi Mumbai";
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      background: var(--lime);
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--black);
+    }
+
+    /* Extra Charges Conditions */
+    .fare-conditions {
+      margin-top: 22px;
+      padding: clamp(18px, 3vw, 24px);
+      background: var(--surface);
+      border: 1.5px solid var(--black);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 6px 0 rgba(11, 12, 13, 0.06);
+    }
+    .fare-conditions-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .fare-conditions-head h3 {
+      font-size: 1.12rem;
+      color: var(--ink);
+    }
+    .conditions-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--lime);
+      border: 1px solid var(--black);
+      color: var(--black);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+    .conditions-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px 20px;
+    }
+    .conditions-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: var(--body-grey);
+      font-size: 0.92rem;
+      line-height: 1.45;
+      font-weight: 500;
+    }
+    .condition-tick {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--lime);
+      border: 1.5px solid var(--black);
+      color: var(--black);
+      font-size: 0.72rem;
+      font-weight: 900;
+      line-height: 1;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+/* =========================================
+   MOBILE BOOKING EXPERIENCE
+========================================= */
+
+@media (max-width: 560px) {
+
+#book {
+    padding-top: 32px;
+    padding-bottom: 42px;
+}
+
+.book-inner {
+    width: calc(100% - 24px);
+}
+
+.book-heading-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#book .section-heading h2 {
+    font-size: 1.75rem;
+}
+
+.service-mode-pill {
+    font-size: 0.78rem;
+    padding: 8px 13px;
+}
+
+/* More prominent mobile illustrations */
+.book-bg-layer {
+    opacity: 0;
+}
+
+#book[data-active-service="airport"] .book-bg-airport,
+#book[data-active-service="local"] .book-bg-local,
+#book[data-active-service="outstation"] .book-bg-outstation {
+    opacity: 1;
+}
+
+.book-bg-layer svg {
+    width: 100%;
+    height: 100%;
+}
+
+.book-bg-scrim {
+    background: rgba(247,248,243,0.68);
+}
+
+/* Three clearly distinguishable tabs */
+.segments {
+    gap: 5px;
+    padding: 5px;
+    margin-bottom: 18px;
+    border-radius: 13px;
+}
+
+.segments button {
+    min-height: 50px;
+    padding: 8px 2px;
+    font-size: 0.79rem;
+    border-radius: 9px;
+}
+
+.segments button[aria-pressed="true"] {
+    background: #C6F400;
+    border: 1.5px solid #111410;
+    color: #111410;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.15);
+}
+
+#book .panel {
+    padding: 16px;
+    border-radius: 16px;
+}
+}
+
+    /* ============================================================
+       DIALOG
+       ============================================================ */
+    dialog {
+      width: min(440px, calc(100% - 24px));
+      max-height: calc(100% - 24px);
+      padding: 24px;
+      border: 1.5px solid var(--black);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 24px 64px rgba(11, 12, 13, 0.35);
+    }
+    dialog::backdrop {
+      background: rgba(11, 12, 13, 0.68);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+    .dialog-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .dialog-heading h2 { font-size: 1.45rem; }
+    .dialog-heading .button.outline { min-height: 38px; padding: 0 14px; font-size: 0.84rem; }
+    #login-status, #logout { margin-top: 12px; }
+    #login-form .actions { margin-top: 16px; }
+
+
+
+/* ==========================================
+   MULTIPLE SERVICE WATERMARKS INSIDE FORM
+========================================== */
+
+#book .panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+/* Background layer */
+.form-service-art {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+/* Hide all service illustrations */
+.form-art-set {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 350ms ease;
+}
+
+/* Show selected service */
+#book[data-active-service="airport"] .airport-art,
+#book[data-active-service="local"] .local-art,
+#book[data-active-service="outstation"] .outstation-art {
+    opacity: 1;
+}
+
+/* All individual SVGs */
+.form-art-set svg {
+    position: absolute;
+    height: auto;
+    opacity: 0.13;
+}
+
+/* ==========================================
+   AIRPORT POSITIONS
+========================================== */
+
+.plane-one {
+    width: 105px;
+    top: 8%;
+    right: 5%;
+    transform: rotate(-8deg);
+}
+
+.plane-two {
+    width: 85px;
+    top: 44%;
+    left: 5%;
+    transform: rotate(12deg);
+}
+
+.plane-three {
+    width: 115px;
+    bottom: 5%;
+    right: 7%;
+    transform: rotate(-12deg);
+}
+
+/* ==========================================
+   LOCAL POSITIONS
+========================================== */
+
+.city-one {
+    width: 115px;
+    top: 7%;
+    right: 3%;
+}
+
+.city-two {
+    width: 105px;
+    top: 43%;
+    left: 3%;
+}
+
+.city-three {
+    width: 120px;
+    bottom: 4%;
+    right: 5%;
+}
+
+/* ==========================================
+   OUTSTATION - HORIZONTAL HIGHWAYS
+========================================== */
+
+.road-one {
+    width: 145px;
+    top: 8%;
+    right: 2%;
+}
+
+.road-two {
+    width: 130px;
+    top: 45%;
+    left: 2%;
+}
+
+.road-three {
+    width: 150px;
+    bottom: 5%;
+    right: 2%;
+}
+
+/* Keep form content above illustrations */
+#book .panel > :not(.form-service-art) {
+    position: relative;
+    z-index: 1;
+}
+
+/* ==========================================
+   MOBILE RESPONSIVE POSITIONS
+========================================== */
+
+@media (max-width: 560px) {
+
+    /* Airport */
+    .plane-one {
+        width: 85px;
+        top: 8%;
+        right: 3%;
+    }
+
+    .plane-two {
+        width: 72px;
+        top: 44%;
+        left: 2%;
+    }
+
+    .plane-three {
+        width: 90px;
+        bottom: 5%;
+        right: 3%;
+    }
+
+    /* Local */
+    .city-one {
+        width: 90px;
+        right: 2%;
+    }
+
+    .city-two {
+        width: 80px;
+        left: 2%;
+        top: 44%;
+    }
+
+    .city-three {
+        width: 95px;
+        right: 3%;
+        bottom: 4%;
+    }
+
+    /* Outstation */
+    .road-one {
+        width: 115px;
+        top: 8%;
+        right: 1%;
+    }
+
+    .road-two {
+        width: 105px;
+        top: 45%;
+        left: 1%;
+    }
+
+    .road-three {
+        width: 120px;
+        bottom: 5%;
+        right: 1%;
+    }
+
+    /* Slightly lighter on mobile */
+    .form-art-set svg {
+        opacity: 0.12;
+    }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .form-art-set {
+        transition: none;
+    }
+}
+
+
+/* ==========================================
+   OUTSTATION — LONG HORIZONTAL HIGHWAYS
+========================================== */
+
+.outstation-art .art-road {
+    opacity: 0.15;
+}
+
+/* Desktop */
+.road-one {
+    width: 320px;
+    top: 10%;
+    right: 3%;
+}
+
+.road-two {
+    width: 290px;
+    top: 46%;
+    left: 3%;
+}
+
+.road-three {
+    width: 350px;
+    bottom: 5%;
+    right: 3%;
+}
+
+/* Mobile */
+@media (max-width: 560px) {
+
+    .road-one {
+        width: 145px;
+        top: 9%;
+        right: 2%;
+    }
+
+    .road-two {
+        width: 135px;
+        top: 46%;
+        left: 2%;
+    }
+
+    .road-three {
+        width: 155px;
+        bottom: 5%;
+        right: 2%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .form-art-set {
+        transition: none;
+    }
+}
+
+    /* ============================================================
+       RESPONSIVE BREAKPOINTS
+       ============================================================ */
+    @media (max-width: 1220px) {
+      .nav-link, .nav-trigger { padding: 0 8px; font-size: 0.82rem; }
+      .brand span { display: none; }
+      .top-actions .button, .nav-cta-book { padding: 0 11px; font-size: 0.8rem; }
+    }
+
+    @media (max-width: 1080px) {
+      .menu-toggle { display: inline-flex; }
+      .top-pill { padding: 6px 10px; }
+      .site-nav {
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 0;
+        right: 0;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px;
+        background: var(--charcoal);
+        border: 1px solid rgba(198, 244, 0, 0.25);
+        border-radius: 22px;
+        box-shadow: 0 24px 56px rgba(11, 12, 13, 0.65);
+        max-height: calc(100dvh - 104px);
+        overflow-y: auto;
+      }
+      .site-nav.mobile-open { display: flex; }
+      .nav-list {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+      }
+      .nav-item {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .nav-link, .nav-trigger {
+        width: 100%;
+        justify-content: space-between;
+        height: 44px;
+        padding: 0 14px;
+        font-size: 0.95rem;
+        border-radius: 12px;
+      }
+      .dropdown-menu,
+      .submenu {
+        position: static;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        box-shadow: none;
+        min-width: 0;
+        border: 0;
+        border-left: 2px solid rgba(198, 244, 0, 0.35);
+        border-radius: 0;
+        background: rgba(244, 246, 239, 0.04);
+        margin: 4px 0 8px 14px;
+        padding: 4px 8px;
+        display: none;
+      }
+      .dropdown-menu::before, .submenu::before { display: none; }
+      .nav-item.open > .dropdown-menu,
+      .has-submenu.open > .submenu { display: block; }
+      .submenu-trigger .chevron-right { transform: rotate(90deg); }
+      .has-submenu.open > .submenu-trigger .chevron-right { transform: rotate(270deg); }
+      .nav-cta-book { display: none; }
+      .mobile-book-item { display: flex; margin-top: 8px; }
+      .mobile-book-item .nav-cta-book { display: inline-flex; width: 100%; min-height: 44px; }
+    }
+    @media (min-width: 1081px) {
+      .mobile-book-item { display: none; }
+    }
+
+    @container (max-width: 820px) {
+      .service-cards, .booking-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .fields { grid-template-columns: 1fr; }
+      .road-cab { left: 14px; transform: translateY(-60%) scale(0.88); transform-origin: left center; }
+      .motto-track { justify-content: flex-start; gap: 8px 16px; font-size: 0.7rem; }
+      .brand strong { font-size: 0.96rem; }
+    }
+    @media (max-width: 390px) {
+      .wrap { width: min(100% - 20px, var(--max-w)); }
+      .top-actions .button { padding-inline: 9px; font-size: 0.76rem; }
+      .brand-mark { width: 32px; height: 32px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .road-dashes { animation: none; }
+      .dropdown-menu, .submenu, .button, .service-card { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="top-pill">
+        <a class="brand" href="#top">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 17H3v-5l2-5h14l2 5v5h-2"/>
+              <path d="M5 12h14"/>
+              <circle cx="7.5" cy="17" r="2"/>
+              <circle cx="16.5" cy="17" r="2"/>
+              <path d="M9 5h6"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>City Coolcab</strong>
+            <span>Car hire &amp; taxi · Since 1997</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" id="primary-nav" aria-label="Main navigation">
+          <ul class="nav-list">
+            <li class="nav-item">
+              <a class="nav-link" href="#top">Home</a>
+            </li>
+
+            <li class="nav-item has-dropdown">
+              <button class="nav-trigger" type="button" aria-expanded="false" aria-haspopup="true">
+                About Us
+                <svg class="chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>
+              </button>
+              <ul class="dropdown-menu">
+                <li>
+                  <a href="#top">
+                    <span class="menu-item-meta"><span class="menu-dot"></span><span class="menu-copy">Our Story<small>Serving Navi Mumbai since 1997</small></span></span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#fares">
+                    <span class="menu-item-meta"><span class="menu-dot"></span><span class="menu-copy">Transparent Pricing<small>Verified package fares &amp; terms</small></span></span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#contact-heading">
+                    <span class="menu-item-meta"><span class="menu-dot"></span><span class="menu-copy">24/7 Support<small>Speak directly with our desk</small></span></span>
+                  </a>
+                </li>
+              </ul>
+            </li>
+
+            <li class="nav-item has-dropdown">
+              <button class="nav-trigger" type="button" aria-expanded="false" aria-haspopup="true">
+                Our Services
+                <svg class="chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>
+              </button>
+              <ul class="dropdown-menu">
+                <li class="has-submenu">
+                  <button class="submenu-trigger" type="button" aria-expanded="false" aria-haspopup="true">
+                    <span class="menu-item-meta"><span class="menu-dot"></span><span class="menu-copy">City Cabs<small>Airport, local &amp; sightseeing</small></span></span>
+                    <svg class="chevron-right" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>
+                  </button>
+                  <ul class="submenu">
+                    <li class="submenu-label">City Cabs</li>
+                    <li><a href="#book" data-pick-service="airport">Airport Transfers</a></li>
+                    <li><a href="#book" data-pick-service="local" data-pick-sub="local">Local Hourly Rentals</a></li>
+                    <li><a href="#book" data-pick-service="local" data-pick-sub="sightseeing">City Sightseeing</a></li>
+                    <li><a href="#book" data-pick-service="airport">Station Pickups &amp; Drops</a></li>
+                  </ul>
+                </li>
+
+                <li class="has-submenu">
+                  <button class="submenu-trigger" type="button" aria-expanded="false" aria-haspopup="true">
+                    <span class="menu-item-meta"><span class="menu-dot"></span><span class="menu-copy">Outstation Cabs<small>One-way &amp; return highway trips</small></span></span>
+                    <svg class="chevron-right" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>
+                  </button>
+                  <ul class="submenu">
+                    <li class="submenu-label">Outstation Cabs</li>
+                    <li><a href="#book" data-pick-service="outstation" data-pick-sub="one_way">One-Way Drops</a></li>
+                    <li><a href="#book" data-pick-service="outstation" data-pick-sub="outstation">Round-Trip Outstation</a></li>
+                    <li><a href="#book" data-pick-service="outstation" data-pick-sub="outstation">Weekend Getaways</a></li>
+                    <li><a href="#book" data-pick-service="outstation" data-pick-sub="outstation">Multi-Day Hire</a></li>
+                  </ul>
+                </li>
+
+                <li class="has-submenu">
+                  <button class="submenu-trigger" type="button" aria-expanded="false" aria-haspopup="true">
+                    <span class="menu-item-meta"><span class="menu-dot"></span><span class="menu-copy">Tour Packages<small>Curated Maharashtra journeys</small></span></span>
+                    <svg class="chevron-right" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>
+                  </button>
+                  <ul class="submenu">
+                    <li class="submenu-label">Tour Packages</li>
+                    <li><a href="#fares">Lonavala &amp; Khandala</a></li>
+                    <li><a href="#fares">Mahabaleshwar &amp; Panchgani</a></li>
+                    <li><a href="#fares">Shirdi &amp; Pilgrimage Tours</a></li>
+                    <li><a href="#book" data-pick-service="outstation">Custom Family Tours</a></li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+
+            <li class="nav-item has-dropdown">
+              <button class="nav-trigger" type="button" aria-expanded="false" aria-haspopup="true">
+                Fleet
+                <svg class="chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>
+              </button>
+              <ul class="dropdown-menu">
+                <li><a href="#fares"><span class="menu-item-meta"><span class="menu-dot"></span><span class="menu-copy">Hatchbacks &amp; Sedans<small>Dzire, Etios &amp; city compacts</small></span></span></a></li>
+                <li><a href="#fares"><span class="menu-item-meta"><span class="menu-dot"></span><span class="menu-copy">SUVs &amp; MUVs<small>Ertiga, Innova &amp; Crysta</small></span></span></a></li>
+                <li><a href="#book" data-pick-service="outstation"><span class="menu-item-meta"><span class="menu-dot"></span><span class="menu-copy">Group Vehicles<small>Tempo Travellers &amp; coaches</small></span></span></a></li>
+              </ul>
+            </li>
+
+            <li class="nav-item has-dropdown">
+              <button class="nav-trigger" type="button" aria-expanded="false" aria-haspopup="true">
+                Corporate
+                <svg class="chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-right">
+                <li><a href="#contact-heading"><span class="menu-item-meta"><span class="menu-dot"></span><span class="menu-copy">Employee Transport<small>Daily office commute plans</small></span></span></a></li>
+                <li><a href="#book" data-pick-service="airport"><span class="menu-item-meta"><span class="menu-dot"></span><span class="menu-copy">Executive Transfers<small>VIP airport &amp; client pickups</small></span></span></a></li>
+                <li><a href="#contact-heading"><span class="menu-item-meta"><span class="menu-dot"></span><span class="menu-copy">Monthly Billing<small>GST invoicing &amp; account desk</small></span></span></a></li>
+              </ul>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link" href="#fares">Blog</a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link" href="#contact-heading">Contact Us</a>
+            </li>
+
+            <li class="nav-item mobile-book-item">
+              <a class="nav-cta-book" href="#book">Book Now</a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="top-actions">
+          <button class="button dark" id="login-button" type="button" aria-haspopup="dialog">Login</button>
+          <a class="nav-cta-book" href="#book">Book Now</a>
+          <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-content">
+  <main id="top">
+    <section class="hero" aria-labelledby="heading">
+      <div class="hero-inner">
+        <p class="eyebrow">Navi Mumbai · Airport · Local · Outstation</p>
+        <h1 id="heading">Book your cab in <em>under a minute</em></h1>
+        <p class="lead">Compare package fares, request a quote, or book your trip online.</p>
+        <div class="service-cards">
+          <button class="service-card" type="button" data-service="airport">
+            <strong>Airport Transfers</strong>
+            <span>Pickup from or drop to the airport.</span>
+            <span class="card-action">Book airport cab →</span>
+          </button>
+          <button class="service-card" type="button" data-service="local">
+            <strong>Local</strong>
+            <span>Hourly rentals and sightseeing packages.</span>
+            <span class="card-action">Book local cab →</span>
+          </button>
+          <button class="service-card" type="button" data-service="outstation">
+            <strong>Outstation</strong>
+            <span>One-way and return trips beyond the city.</span>
+            <span class="card-action">Book outstation cab →</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="road-strip" aria-hidden="true">
+        <div class="road-dashes"></div>
+        <div class="road-cab">
+          <svg width="74" height="30" viewBox="0 0 74 30" fill="none">
+            <rect x="6" y="13" width="60" height="12" rx="4" fill="#C6F400" stroke="#0B0C0D" stroke-width="2"/>
+            <path d="M18 13L24 5H48L55 13Z" fill="#0B0C0D" stroke="#0B0C0D" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M25.5 7.5H36V12H22.5L25.5 7.5Z" fill="#C3C8BC" opacity="0.65"/>
+            <path d="M38 7.5H46.5L51 12H38V7.5Z" fill="#C3C8BC" opacity="0.65"/>
+            <rect x="33" y="2" width="10" height="3.5" rx="1" fill="#C6F400" stroke="#0B0C0D" stroke-width="1"/>
+            <circle cx="20" cy="25" r="4.5" fill="#151617" stroke="#C6F400" stroke-width="1.8"/>
+            <circle cx="53" cy="25" r="4.5" fill="#151617" stroke="#C6F400" stroke-width="1.8"/>
+            <rect x="64" y="15.5" width="4" height="4" rx="1" fill="#F4F6EF"/>
+          </svg>
+        </div>
+      </div>
+      <div class="checker-kerb" aria-hidden="true"></div>
+      <div class="motto-band" aria-hidden="true">
+        <div class="motto-track">
+          <span><i class="motto-dot"></i>Trusted Since 1997</span>
+          <span><i class="motto-dot"></i>Transparent Fixed Rates</span>
+          <span><i class="motto-dot"></i>On-Time Airport Pickups</span>
+          <span><i class="motto-dot"></i>24/7 Navi Mumbai Dispatch</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="book" data-active-service="airport" aria-labelledby="book-heading">
+      <div class="book-bg" aria-hidden="true">
+        <!-- Airport & Flights Background -->
+        <div class="book-bg-layer book-bg-airport">
+          <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="airSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0B0C0D"/>
+                <stop offset="58%" stop-color="#14181A"/>
+                <stop offset="100%" stop-color="#1D221D"/>
+              </linearGradient>
+              <radialGradient id="airGlow" cx="76%" cy="28%" r="42%">
+                <stop offset="0%" stop-color="#C6F400" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#C6F400" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="towerGlow" cx="14%" cy="32%" r="24%">
+                <stop offset="0%" stop-color="#C6F400" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#C6F400" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="1600" height="900" fill="url(#airSky)"/>
+            <rect width="1600" height="900" fill="url(#airGlow)"/>
+            <rect width="1600" height="900" fill="url(#towerGlow)"/>
+            <!-- Subtle stars -->
+            <g fill="#F4F6EF" opacity="0.45">
+              <circle cx="120" cy="90" r="1.5"/><circle cx="290" cy="140" r="1.2"/><circle cx="460" cy="70" r="1.6"/>
+              <circle cx="690" cy="110" r="1.2"/><circle cx="980" cy="60" r="1.4"/><circle cx="1180" cy="130" r="1.5"/>
+              <circle cx="1430" cy="80" r="1.8"/><circle cx="1510" cy="210" r="1.2"/><circle cx="80" cy="240" r="1.2"/>
+              <circle cx="1320" cy="300" r="1.4"/><circle cx="380" cy="230" r="1.1"/><circle cx="1090" cy="220" r="1.1"/>
+            </g>
+            <!-- Sweeping radar / flight arcs -->
+            <path d="M-80 610 Q420 420 980 280 T1660 120" stroke="#C6F400" stroke-width="2" stroke-dasharray="10 10" opacity="0.45"/>
+            <path d="M60 720 Q560 490 1280 250" stroke="#F4F6EF" stroke-width="1.2" stroke-dasharray="4 9" opacity="0.22"/>
+            <!-- Soft clouds -->
+            <path d="M1040 340 C1060 315 1100 315 1120 335 C1145 320 1190 326 1205 348 L1025 348 Z" fill="#F4F6EF" opacity="0.06"/>
+            <path d="M180 260 C205 235 250 238 268 256 C292 246 328 254 340 272 L162 272 Z" fill="#F4F6EF" opacity="0.06"/>
+            <!-- Control Tower (Left) -->
+            <g opacity="0.92">
+              <path d="M168 620 L182 320 L214 320 L228 620 Z" fill="#0E1012" stroke="#2D332D" stroke-width="1.5"/>
+              <path d="M148 286 L248 286 L234 326 L162 326 Z" fill="#151817" stroke="#C6F400" stroke-opacity="0.4" stroke-width="1.5"/>
+              <rect x="160" y="294" width="76" height="18" rx="3" fill="#C6F400" opacity="0.55"/>
+              <rect x="158" y="274" width="80" height="12" rx="3" fill="#0B0C0D"/>
+              <line x1="198" y1="220" x2="198" y2="274" stroke="#C3C8BC" stroke-width="2.5"/>
+              <circle cx="198" cy="218" r="5" fill="#C6F400"/>
+              <circle cx="198" cy="218" r="14" stroke="#C6F400" stroke-opacity="0.45" stroke-width="1.5"/>
+            </g>
+            <!-- Airport Terminal Roof (Left-mid) -->
+            <path d="M-20 620 L-20 500 Q150 455 390 508 L440 620 Z" fill="#111415" stroke="#2B302B" stroke-width="1.5"/>
+            <g fill="#C6F400" opacity="0.32">
+              <rect x="28" y="530" width="38" height="32" rx="4"/>
+              <rect x="82" y="522" width="38" height="40" rx="4"/>
+              <rect x="136" y="518" width="38" height="44" rx="4"/>
+              <rect x="256" y="522" width="38" height="40" rx="4"/>
+              <rect x="310" y="530" width="38" height="32" rx="4"/>
+            </g>
+            <!-- Ascending Commercial Airplane (Right) -->
+            <g transform="translate(1270 215) rotate(-18)">
+              <path d="M-280 8 Q-120 14 0 10" stroke="#C6F400" stroke-width="5" stroke-linecap="round" opacity="0.28"/>
+              <path d="M-220 22 Q-90 25 10 20" stroke="#F4F6EF" stroke-width="2.5" stroke-linecap="round" opacity="0.2"/>
+              <path d="M-12 0 L132 0 C168 0 190 11 190 18 C190 25 168 32 132 32 L-16 32 L-38 -14 L-18 -14 L10 6 Z" fill="#F4F6EF" opacity="0.92"/>
+              <path d="M40 16 L84 68 L62 68 L10 24 Z" fill="#C3C8BC" opacity="0.9"/>
+              <path d="M42 12 L76 -34 L58 -34 L16 8 Z" fill="#DCE0D6" opacity="0.88"/>
+              <path d="M138 11 C152 11 164 13 170 18 C164 21 152 21 138 20 Z" fill="#0B0C0D" opacity="0.8"/>
+              <circle cx="122" cy="14" r="2.2" fill="#0B0C0D"/><circle cx="108" cy="14" r="2.2" fill="#0B0C0D"/>
+              <circle cx="94" cy="14" r="2.2" fill="#0B0C0D"/><circle cx="80" cy="14" r="2.2" fill="#0B0C0D"/>
+              <circle cx="66" cy="14" r="2.2" fill="#0B0C0D"/><circle cx="52" cy="14" r="2.2" fill="#0B0C0D"/>
+              <circle cx="184" cy="18" r="4" fill="#C6F400"/>
+              <circle cx="-26" cy="-12" r="3" fill="#C6F400"/>
+            </g>
+            <!-- Distant Hangar Silhouette (Right) -->
+            <path d="M1190 620 Q1380 485 1620 530 L1620 620 Z" fill="#111415" stroke="#2B302B" stroke-width="1.5"/>
+            <g fill="#F4F6EF" opacity="0.16">
+              <rect x="1310" y="555" width="44" height="65" rx="3"/>
+              <rect x="1370" y="555" width="44" height="65" rx="3"/>
+              <rect x="1430" y="555" width="44" height="65" rx="3"/>
+              <rect x="1490" y="555" width="44" height="65" rx="3"/>
+            </g>
+            <!-- Runway Perspective -->
+            <path d="M0 620 H1600 V900 H0 Z" fill="#101213"/>
+            <path d="M620 620 H980 L1520 900 H80 Z" fill="#151819"/>
+            <path d="M800 625 V900" stroke="#C6F400" stroke-width="6" stroke-dasharray="28 24" opacity="0.82"/>
+            <path d="M620 620 L100 900" stroke="#F4F6EF" stroke-width="2" opacity="0.22"/>
+            <path d="M980 620 L1500 900" stroke="#F4F6EF" stroke-width="2" opacity="0.22"/>
+            <!-- Runway Edge Lights -->
+            <g fill="#C6F400" opacity="0.8">
+              <circle cx="540" cy="665" r="3.5"/><circle cx="430" cy="725" r="4"/><circle cx="290" cy="800" r="4.5"/><circle cx="145" cy="875" r="5"/>
+              <circle cx="1060" cy="665" r="3.5"/><circle cx="1170" cy="725" r="4"/><circle cx="1310" cy="800" r="4.5"/><circle cx="1455" cy="875" r="5"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Local City Background -->
+        <div class="book-bg-layer book-bg-local">
+          <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="citySky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0B0C0D"/>
+                <stop offset="65%" stop-color="#151818"/>
+                <stop offset="100%" stop-color="#1E241C"/>
+              </linearGradient>
+              <radialGradient id="cityGlow" cx="50%" cy="62%" r="55%">
+                <stop offset="0%" stop-color="#C6F400" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#C6F400" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="1600" height="900" fill="url(#citySky)"/>
+            <rect width="1600" height="900" fill="url(#cityGlow)"/>
+            <!-- Distant Skyline Layer -->
+            <g fill="#191D1C" opacity="0.85">
+              <rect x="40" y="340" width="90" height="360"/><rect x="145" y="250" width="110" height="450"/>
+              <rect x="275" y="310" width="85" height="390"/><rect x="380" y="200" width="95" height="500"/>
+              <rect x="1125" y="220" width="100" height="480"/><rect x="1245" y="290" width="85" height="410"/>
+              <rect x="1350" y="180" width="115" height="520"/><rect x="1480" y="330" width="95" height="370"/>
+            </g>
+            <!-- Foreground City Towers (Left) -->
+            <g fill="#0D0F10" stroke="#262C27" stroke-width="1.5">
+              <rect x="0" y="390" width="110" height="340"/>
+              <rect x="95" y="185" width="120" height="545"/>
+              <path d="M155 120 V185" stroke="#C3C8BC" stroke-width="2.5"/>
+              <circle cx="155" cy="118" r="4" fill="#C6F400"/>
+              <rect x="200" y="300" width="96" height="430"/>
+              <rect x="280" y="240" width="120" height="490"/>
+              <rect x="380" y="370" width="85" height="360"/>
+            </g>
+            <!-- Foreground City Towers (Right) -->
+            <g fill="#0D0F10" stroke="#262C27" stroke-width="1.5">
+              <rect x="1140" y="350" width="95" height="380"/>
+              <rect x="1215" y="210" width="118" height="520"/>
+              <path d="M1274 145 V210" stroke="#C3C8BC" stroke-width="2.5"/>
+              <circle cx="1274" cy="143" r="4" fill="#C6F400"/>
+              <rect x="1320" y="295" width="105" height="435"/>
+              <rect x="1405" y="160" width="125" height="570"/>
+              <rect x="1510" y="365" width="95" height="365"/>
+            </g>
+            <!-- Glowing City Windows (Left) -->
+            <g fill="#C6F400" opacity="0.58">
+              <rect x="115" y="215" width="14" height="10" rx="1"/><rect x="142" y="215" width="14" height="10" rx="1"/>
+              <rect x="169" y="245" width="14" height="10" rx="1"/><rect x="115" y="275" width="14" height="10" rx="1"/>
+              <rect x="142" y="305" width="14" height="10" rx="1"/><rect x="169" y="335" width="14" height="10" rx="1"/>
+              <rect x="115" y="365" width="14" height="10" rx="1"/><rect x="142" y="425" width="14" height="10" rx="1"/>
+              <rect x="298" y="270" width="16" height="10" rx="1"/><rect x="328" y="300" width="16" height="10" rx="1"/>
+              <rect x="358" y="270" width="16" height="10" rx="1"/><rect x="298" y="340" width="16" height="10" rx="1"/>
+              <rect x="328" y="370" width="16" height="10" rx="1"/><rect x="358" y="410" width="16" height="10" rx="1"/>
+              <rect x="24" y="420" width="14" height="10" rx="1"/><rect x="56" y="455" width="14" height="10" rx="1"/>
+              <rect x="218" y="330" width="12" height="10" rx="1"/><rect x="246" y="360" width="12" height="10" rx="1"/>
+            </g>
+            <!-- Glowing City Windows (Right) -->
+            <g fill="#C6F400" opacity="0.58">
+              <rect x="1236" y="240" width="14" height="10" rx="1"/><rect x="1264" y="240" width="14" height="10" rx="1"/>
+              <rect x="1292" y="275" width="14" height="10" rx="1"/><rect x="1236" y="310" width="14" height="10" rx="1"/>
+              <rect x="1264" y="350" width="14" height="10" rx="1"/><rect x="1292" y="390" width="14" height="10" rx="1"/>
+              <rect x="1428" y="195" width="16" height="10" rx="1"/><rect x="1460" y="230" width="16" height="10" rx="1"/>
+              <rect x="1490" y="195" width="16" height="10" rx="1"/><rect x="1428" y="270" width="16" height="10" rx="1"/>
+              <rect x="1460" y="315" width="16" height="10" rx="1"/><rect x="1490" y="355" width="16" height="10" rx="1"/>
+              <rect x="1340" y="330" width="14" height="10" rx="1"/><rect x="1370" y="370" width="14" height="10" rx="1"/>
+              <rect x="1158" y="385" width="14" height="10" rx="1"/><rect x="1188" y="425" width="14" height="10" rx="1"/>
+            </g>
+            <!-- Soft off-white accent windows -->
+            <g fill="#F4F6EF" opacity="0.2">
+              <rect x="169" y="215" width="14" height="10" rx="1"/><rect x="115" y="305" width="14" height="10" rx="1"/>
+              <rect x="358" y="340" width="16" height="10" rx="1"/><rect x="298" y="410" width="16" height="10" rx="1"/>
+              <rect x="1292" y="240" width="14" height="10" rx="1"/><rect x="1236" y="350" width="14" height="10" rx="1"/>
+              <rect x="1490" y="270" width="16" height="10" rx="1"/><rect x="1428" y="355" width="16" height="10" rx="1"/>
+            </g>
+            <!-- Location Pins on Flanks -->
+            <g transform="translate(248 168)">
+              <path d="M0 -28 C-15 -28 -27 -16 -27 -1 C-27 18 0 42 0 42 C0 42 27 18 27 -1 C27 -16 15 -28 0 -28 Z" fill="#C6F400" opacity="0.9"/>
+              <circle cx="0" cy="-2" r="9" fill="#0B0C0D"/>
+            </g>
+            <g transform="translate(1352 130) scale(0.85)">
+              <path d="M0 -28 C-15 -28 -27 -16 -27 -1 C-27 18 0 42 0 42 C0 42 27 18 27 -1 C27 -16 15 -28 0 -28 Z" fill="#C6F400" opacity="0.82"/>
+              <circle cx="0" cy="-2" r="9" fill="#0B0C0D"/>
+            </g>
+            <!-- City Flyover / Avenue Strip -->
+            <rect x="0" y="700" width="1600" height="200" fill="#101213"/>
+            <path d="M0 725 Q400 660 800 720 T1600 690" stroke="#C3C8BC" stroke-width="2" opacity="0.22"/>
+            <line x1="0" y1="785" x2="1600" y2="785" stroke="#C6F400" stroke-width="4" stroke-dasharray="36 30" opacity="0.72"/>
+          </svg>
+        </div>
+
+        <!-- Outstation Long Road / Highway Background -->
+        <div class="book-bg-layer book-bg-outstation">
+          <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="outSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0B0C0D"/>
+                <stop offset="52%" stop-color="#171C19"/>
+                <stop offset="100%" stop-color="#252D20"/>
+              </linearGradient>
+              <radialGradient id="horizonSun" cx="50%" cy="48%" r="36%">
+                <stop offset="0%" stop-color="#C6F400" stop-opacity="0.34"/>
+                <stop offset="50%" stop-color="#C6F400" stop-opacity="0.09"/>
+                <stop offset="100%" stop-color="#C6F400" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="1600" height="900" fill="url(#outSky)"/>
+            <rect width="1600" height="900" fill="url(#horizonSun)"/>
+            <!-- Rising horizon sun disc -->
+            <circle cx="800" cy="435" r="88" fill="#C6F400" opacity="0.22"/>
+            <circle cx="800" cy="435" r="54" fill="#C6F400" opacity="0.32"/>
+            <!-- Distant Mountain Range -->
+            <path d="M0 490 L160 350 L310 420 L480 300 L660 440 L800 390 L960 430 L1140 285 L1320 400 L1470 325 L1600 410 V600 H0 Z" fill="#171B19"/>
+            <!-- Mid Mountain Ridge -->
+            <path d="M0 540 L210 410 L420 505 L630 435 L790 485 L970 430 L1180 495 L1390 385 L1600 485 V650 H0 Z" fill="#111513"/>
+            <!-- Rolling Foothills & Open Landscape -->
+            <path d="M0 545 Q380 480 760 565 T1600 520 V900 H0 Z" fill="#141816"/>
+            <!-- Winding Open Highway to the Horizon -->
+            <path d="M770 495 C790 540 640 610 510 680 C340 770 190 830 80 900 H1520 C1340 810 1070 740 940 660 C845 600 818 545 812 495 Z" fill="#101112"/>
+            <!-- Highway Edge Lines -->
+            <path d="M770 495 C790 540 640 610 510 680 C340 770 190 830 80 900" stroke="#F4F6EF" stroke-width="3" opacity="0.35"/>
+            <path d="M812 495 C818 545 845 600 940 660 C1070 740 1340 810 1520 900" stroke="#F4F6EF" stroke-width="3" opacity="0.35"/>
+            <!-- Bold Neon Lime Highway Dashes -->
+            <path d="M792 498 C802 548 755 612 732 678 C704 760 710 825 760 900" stroke="#C6F400" stroke-width="7" stroke-linecap="round" stroke-dasharray="30 28" opacity="0.92"/>
+            <!-- Roadside Pine / Tree Silhouettes (Left & Right) -->
+            <g fill="#0B0D0C">
+              <path d="M110 620 L132 520 L154 620 Z"/><path d="M165 610 L182 540 L199 610 Z"/>
+              <path d="M235 640 L262 505 L289 640 Z"/><path d="M55 660 L82 545 L109 660 Z"/>
+              <path d="M1340 630 L1368 495 L1396 630 Z"/><path d="M1420 605 L1440 525 L1460 605 Z"/>
+              <path d="M1495 645 L1525 505 L1555 645 Z"/>
+            </g>
+            <!-- Highway Marker Posts -->
+            <g fill="#C6F400">
+              <rect x="245" y="758" width="7" height="22" rx="2"/><rect x="370" y="698" width="6" height="18" rx="2"/>
+              <rect x="1310" y="758" width="7" height="22" rx="2"/><rect x="1165" y="695" width="6" height="18" rx="2"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="book-bg-scrim"></div>
+      </div>
+
+      <div class="book-inner">
+      <div class="section-heading">
+        <div class="book-heading-row">
+          <h2 id="book-heading" tabindex="-1">Tell us where and when</h2>
+          <span class="service-mode-pill" id="service-mode-pill">Airport Transfers</span>
+        </div>
+        <p>Pickup and return times are in Indian Standard Time (IST).</p>
+      </div>
+      <div class="booking-layout">
+        <div class="panel">
+
+
+<div class="form-service-art" aria-hidden="true">
+
+  <!-- AIRPORT: 3 airplane watermarks -->
+  <div class="form-art-set airport-art">
+
+      <svg class="art-plane plane-one" viewBox="0 0 128 128">
+          <path fill="#829A16" d="M119.7,18.2c7.8-7.8-3-17.9-10.7-10.3L80.7,36.3L15.8,19.2L5,30l53.5,28.2L36.8,79.8L20,77.7l-8.6,8.6l19.1,10l10,19.1l8.6-8.6l-2-16.7l21.6-21.6l27.6,53.2l10.8-10.8L90.8,47.2L119.7,18.2z"/>
+      </svg>
+
+      <svg class="art-plane plane-two" viewBox="0 0 128 128">
+          <path fill="#829A16" d="M119.7,18.2c7.8-7.8-3-17.9-10.7-10.3L80.7,36.3L15.8,19.2L5,30l53.5,28.2L36.8,79.8L20,77.7l-8.6,8.6l19.1,10l10,19.1l8.6-8.6l-2-16.7l21.6-21.6l27.6,53.2l10.8-10.8L90.8,47.2L119.7,18.2z"/>
+      </svg>
+
+      <svg class="art-plane plane-three" viewBox="0 0 128 128">
+          <path fill="#829A16" d="M119.7,18.2c7.8-7.8-3-17.9-10.7-10.3L80.7,36.3L15.8,19.2L5,30l53.5,28.2L36.8,79.8L20,77.7l-8.6,8.6l19.1,10l10,19.1l8.6-8.6l-2-16.7l21.6-21.6l27.6,53.2l10.8-10.8L90.8,47.2L119.7,18.2z"/>
+      </svg>
+
+  </div>
+
+
+  <!-- LOCAL: 3 city watermarks -->
+  <div class="form-art-set local-art">
+
+      <svg class="art-city city-one" viewBox="0 0 200 150" fill="none" stroke="#829A16" stroke-width="5">
+          <path d="M12 145V65L55 42V145"/>
+          <path d="M55 145V15L120 42V145"/>
+          <path d="M120 145V75L180 48V145"/>
+          <path d="M30 82V90M30 105V113M75 52V62M75 80V90M75 108V118M145 88V98M160 75V85"/>
+      </svg>
+
+      <svg class="art-city city-two" viewBox="0 0 200 150" fill="none" stroke="#829A16" stroke-width="5">
+          <path d="M12 145V65L55 42V145"/>
+          <path d="M55 145V15L120 42V145"/>
+          <path d="M120 145V75L180 48V145"/>
+          <path d="M30 82V90M30 105V113M75 52V62M75 80V90M75 108V118M145 88V98M160 75V85"/>
+      </svg>
+
+      <svg class="art-city city-three" viewBox="0 0 200 150" fill="none" stroke="#829A16" stroke-width="5">
+          <path d="M12 145V65L55 42V145"/>
+          <path d="M55 145V15L120 42V145"/>
+          <path d="M120 145V75L180 48V145"/>
+          <path d="M30 82V90M30 105V113M75 52V62M75 80V90M75 108V118M145 88V98M160 75V85"/>
+      </svg>
+
+  </div>
+
+
+  <!-- OUTSTATION: 3 highway watermarks -->
+  
+<!-- OUTSTATION: 3 horizontal highway watermarks -->
+<div class="form-art-set outstation-art">
+
+  <svg class="art-road road-one" viewBox="0 0 200 100" fill="none">
+      <path d="M5 20H195" stroke="#829A16" stroke-width="5"/>
+      <path d="M5 80H195" stroke="#829A16" stroke-width="5"/>
+      <path d="M10 50H35M50 50H75M90 50H115M130 50H155M170 50H190"
+            stroke="#829A16" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+
+  <svg class="art-road road-two" viewBox="0 0 200 100" fill="none">
+      <path d="M5 20H195" stroke="#829A16" stroke-width="5"/>
+      <path d="M5 80H195" stroke="#829A16" stroke-width="5"/>
+      <path d="M10 50H35M50 50H75M90 50H115M130 50H155M170 50H190"
+            stroke="#829A16" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+
+  <svg class="art-road road-three" viewBox="0 0 200 100" fill="none">
+      <path d="M5 20H195" stroke="#829A16" stroke-width="5"/>
+      <path d="M5 80H195" stroke="#829A16" stroke-width="5"/>
+      <path d="M10 50H35M50 50H75M90 50H115M130 50H155M170 50H190"
+            stroke="#829A16" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+
+</div>
+
+
+</div>
+
+
+          <div class="segments" role="group" aria-label="Service">
+            <button type="button" data-service="airport" aria-pressed="true">Airport</button>
+            <button type="button" data-service="local" aria-pressed="false">Local</button>
+            <button type="button" data-service="outstation" aria-pressed="false">Outstation</button>
+          </div>
+          <form id="trip-form">
+            <fieldset id="trip-fields">
+              <div class="fields">
+                <fieldset class="full" id="airport-fields">
+                  <legend>Airport transfer</legend>
+                  <div class="radios">
+                    <label><input type="radio" name="airport-direction" value="pickup" checked> Pickup from airport</label>
+                    <label><input type="radio" name="airport-direction" value="drop"> Drop to airport</label>
+                  </div>
+                </fieldset>
+
+                <fieldset class="full" id="local-fields" hidden>
+                  <legend>Local trip type</legend>
+                  <div class="radios">
+                    <label><input type="radio" name="local-type" value="local" checked> Local</label>
+                    <label><input type="radio" name="local-type" value="sightseeing"> Sightseeing</label>
+                  </div>
+                </fieldset>
+
+                <fieldset class="full" id="outstation-fields" hidden>
+                  <legend>Outstation trip type</legend>
+                  <div class="radios">
+                    <label><input type="radio" name="outstation-type" value="one_way" checked> Oneway</label>
+                    <label><input type="radio" name="outstation-type" value="outstation"> Outstation</label>
+                  </div>
+                </fieldset>
+
+                <label>Pickup date <input id="pickup-date" type="date" required></label>
+                <label>Pickup time <input id="pickup-time" type="time" required></label>
+                <label class="full" id="return-field" hidden>
+                  Return date and time
+                  <input id="return-at" type="datetime-local">
+                </label>
+
+                <label id="pickup-field"><span id="pickup-label">Airport and terminal</span>
+                  <input id="pickup" maxlength="200" required>
+                </label>
+                <label id="drop-field"><span id="drop-label">Drop address</span>
+                  <input id="drop" maxlength="200" required>
+                </label>
+
+                <label class="full">
+                  <span>Car category <small>(optional)</small></span>
+                  <select id="vehicle-category" disabled>
+                    <option value="">Log in to load car categories</option>
+                  </select>
+                </label>
+
+                <label class="full">
+                  Package
+                  <select id="package" aria-describedby="package-hint" disabled>
+                    <option value="">Log in to load packages</option>
+                  </select>
+                  <small id="package-hint">Choose a package to book. You can send an enquiry without one.</small>
+                </label>
+              </div>
+
+              <details class="extras">
+                <summary>Add trip details <span>(optional)</span></summary>
+                <div class="fields">
+                  <label>Passengers <input id="passengers" type="number" min="1" max="99"></label>
+                  <label>Luggage pieces <input id="luggage" type="number" min="0" max="99"></label>
+                  <label class="full" id="flight-field">Flight number <input id="flight" maxlength="24"></label>
+                  <label class="full">Notes <textarea id="notes" rows="3" maxlength="1000"></textarea></label>
+                </div>
+              </details>
+            </fieldset>
+            <div class="actions">
+              <button class="button outline" type="submit" value="enquiry">Get a Fare</button>
+              <button class="button primary" type="submit" value="booking" id="book-button">Book now</button>
+            </div>
+            <p id="trip-error" class="error" role="alert"></p>
+            <div class="trip-result" id="trip-result" role="status" hidden></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="fare-conditions" aria-labelledby="conditions-heading">
+        <div class="fare-conditions-head">
+          <h3 id="conditions-heading">Additional charges &amp; billing conditions</h3>
+          <span class="conditions-tag">Extra as applicable</span>
+        </div>
+        <ul class="conditions-list">
+          <li><span class="condition-tick" aria-hidden="true">✓</span><span>Toll &amp; parking extra as per actuals.</span></li>
+          <li><span class="condition-tick" aria-hidden="true">✓</span><span>Charges for outstation calculated per calendar day.</span></li>
+          <li><span class="condition-tick" aria-hidden="true">✓</span><span>Time and kms calculated from pick up point to pick up point.</span></li>
+          <li><span class="condition-tick" aria-hidden="true">✓</span><span>Driver allowance calculated on per day basis.</span></li>
+          <li><span class="condition-tick" aria-hidden="true">✓</span><span>Night allowance of ₹300 applicable if vehicle driven between 11:00 PM to 6:00 AM.</span></li>
+        </ul>
+      </div>
+      </div>
+    </section>
+
+    <section id="fares" aria-labelledby="fares-heading">
+      <div class="section-heading">
+        <h2 id="fares-heading">Package fares</h2>
+        <p id="catalogue-status" role="status">Log in to see available packages and vehicle categories.</p>
+        <div class="actions">
+          <button class="button dark" id="catalogue-login" type="button">Login</button>
+          <button class="button outline" id="catalogue-refresh" type="button" hidden>Refresh packages</button>
+        </div>
+      </div>
+      <div id="fare-table" class="table-wrap" tabindex="0" role="region" aria-label="Package fares table" hidden>
+        <table>
+          <thead>
+            <tr><th scope="col">Package</th><th scope="col">Vehicle category</th><th scope="col">Base fare</th><th scope="col">Select</th></tr>
+          </thead>
+          <tbody id="fare-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="contact" aria-labelledby="contact-heading">
+      <div>
+        <h2 id="contact-heading">Need help? Talk to us</h2>
+        <p>+91 76665 54466</p>
+      </div>
+      <div class="actions">
+        <a class="button primary" href="tel:+917666554466">Call us</a>
+        <a class="button outline" href="https://wa.me/917666554466" target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>City Coolcab · Car Hire &amp; Taxi Service · Navi Mumbai, Maharashtra</footer>
+  </div>
+
+  <dialog id="login-dialog" aria-labelledby="login-heading">
+    <div class="dialog-heading">
+      <h2 id="login-heading">Login</h2>
+      <button class="button outline" id="close-login" type="button">Close</button>
+    </div>
+    <form id="login-form">
+      <div class="fields">
+        <label class="full" id="login-name-field">Your name
+          <input id="login-name" autocomplete="name" maxlength="150" placeholder="Enter your full name" required autofocus>
+        </label>
+        <label class="full">Mobile number
+          <input id="mobile" type="tel" inputmode="numeric" autocomplete="tel-national"
+                 pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" required>
+        </label>
+        <label class="full" id="otp-field" hidden>4-digit code
+          <input id="otp" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="one-time-code" disabled>
+        </label>
+      </div>
+      <p class="note" id="login-status" role="status"></p>
+      <p class="error" id="login-error" role="alert"></p>
+      <div class="actions">
+        <button class="button primary" id="otp-submit" type="submit">Send code</button>
+        <button class="button outline" id="change-mobile" type="button" hidden>Change number</button>
+      </div>
+    </form>
+    <div id="account" hidden>
+      <p id="account-summary">Signed in to City Coolcab.</p>
+      <button class="button outline" id="logout" type="button">Log out</button>
+    </div>
+  </dialog>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const apiBase = "http://127.0.0.1:8000";
+    const partnerCode = "annapurna";
+
+    const routes = {
+      otp: "auth/login/otp/",
+      verify: "auth/login/otp-verify/",
+      refresh: "auth/token/refresh/",
+      packages: "enquiry/packages/",
+      enquiry: "enquiry/",
+      booking: "booking/",
+    };
+
+    const credentialField = /^(access|refresh|otp|token|access_token|refresh_token|authorization|api_?key|password)$/i;
+
+    function redact(value, secrets = []) {
+      if (Array.isArray(value)) return value.map(item => redact(item, secrets));
+      if (value && typeof value === "object") {
+        return Object.fromEntries(Object.entries(value).map(([key, item]) => [
+          key, credentialField.test(key) ? "[redacted]" : redact(item, secrets),
+        ]));
+      }
+      if (typeof value === "string") {
+        for (const secret of secrets) {
+          if (secret) value = value.replaceAll(secret, "[redacted]");
+        }
+      }
+      return value;
+    }
+
+    class ApiError extends Error {
+      constructor(message, status) {
+        super(message);
+        this.status = status;
+      }
+    }
+
+    function createSessionStorage(storageKey, storage = globalThis.localStorage) {
+      return {
+        load() {
+          try {
+            const raw = storage?.getItem(storageKey);
+            if (!raw) return { access: "", refresh: "", name: "", mobile: "" };
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== "object" || typeof parsed.access !== "string" || !parsed.access) {
+              storage?.removeItem(storageKey);
+              return { access: "", refresh: "", name: "", mobile: "" };
+            }
+            return {
+              access: parsed.access,
+              refresh: typeof parsed.refresh === "string" ? parsed.refresh : "",
+              name: typeof parsed.name === "string" ? parsed.name : "",
+              mobile: typeof parsed.mobile === "string" ? parsed.mobile : "",
+            };
+          } catch {
+            try { storage?.removeItem(storageKey); } catch {}
+            return { access: "", refresh: "", name: "", mobile: "" };
+          }
+        },
+        save(access, refresh, name = "", mobile = "") {
+          try {
+            storage?.setItem(storageKey, JSON.stringify({ access, refresh, name, mobile }));
+          } catch {}
+        },
+        clear() {
+          try {
+            storage?.removeItem(storageKey);
+          } catch {}
+        },
+      };
+    }
+
+    function createUserApi({ apiBase, partnerCode, log, fetchRequest = globalThis.fetch, storage }) {
+      const sessionStore = storage ?? createSessionStorage(`city-coolcab-auth:${partnerCode}:${apiBase.replace(/\/+$/, "")}`);
+      let { access, refresh, name: userName, mobile: userMobile } = sessionStore.load();
+
+      function setSession(nextAccess, nextRefresh, nextName = userName, nextMobile = userMobile) {
+        access = nextAccess;
+        refresh = nextRefresh;
+        userName = nextName;
+        userMobile = nextMobile;
+        sessionStore.save(access, refresh, userName, userMobile);
+      }
+
+      function clearSession() {
+        access = "";
+        refresh = "";
+        userName = "";
+        userMobile = "";
+        sessionStore.clear();
+      }
+
+      async function request(route, { payload, token } = {}) {
+        const method = payload === undefined ? "GET" : "POST";
+        const url = `${apiBase.replace(/\/+$/, "")}/v1/user/${route}`;
+        const headers = { Accept: "application/json", "X-Partner-Code": partnerCode };
+        if (token) headers.Authorization = `Bearer ${token}`;
+        if (method === "POST") headers["Content-Type"] = "application/json";
+        const startedAt = new Date();
+        const secrets = [token, access, refresh, payload?.otp, payload?.mobile];
+        let status = 0;
+        let body;
+
+        try {
+          const response = await fetchRequest(url, {
+            method, headers, body: method === "POST" ? JSON.stringify(payload) : undefined,
+            ...(route === routes.packages ? { cache: "no-store" } : {}),
+            signal: AbortSignal.timeout(25_000),
+          });
+          status = response.status;
+          const raw = await response.text();
+          try {
+            body = JSON.parse(raw);
+          } catch {
+            body = raw;
+          }
+          const data = body?.data ?? body;
+          if (!response.ok) {
+            const detail = data?.error || data?.message || data?.detail || body?.message;
+            const message = typeof detail === "string" ? redact(detail, secrets) : `Django returned HTTP ${status}.`;
+            throw new ApiError(message, status);
+          }
+          if (!data || typeof data !== "object" || Array.isArray(data)) {
+            throw new ApiError("Django returned an unexpected response.", status);
+          }
+          return data;
+        } catch (error) {
+          if (error instanceof ApiError) throw error;
+          body = { error: error.message };
+          throw new ApiError("Could not read a response from Django. Check the API URL and network connection.", 0);
+        } finally {
+          log({ method, url, startedAt, status, request: redact(payload, secrets), response: redact(body, secrets) });
+        }
+      }
+
+      return {
+        get signedIn() { return Boolean(access); },
+        get customer() { return { name: userName, mobile: userMobile }; },
+        clearSession,
+        sendOtp(mobile, name) {
+          return request(routes.otp, { payload: { mobile, ...(name ? { name } : {}), whatsapp_otp: true } });
+        },
+        async verifyOtp({ mobile, otp, name }) {
+          const result = await request(routes.verify, {
+            payload: { mobile, otp, name, whatsapp_otp: true },
+          });
+          if (!result.access) throw new ApiError("Django did not return a login session.");
+          const normalizedMobile = result.user?.mobile || (/^\d{10}$/.test(mobile) ? `+91${mobile}` : mobile);
+          setSession(result.access, result.refresh || "", name || result.user?.name || "", normalizedMobile);
+        },
+        async authenticated(route, payload) {
+          if (!access) throw new ApiError("Log in to continue.", 401);
+          try {
+            return await request(route, { payload, token: access });
+          } catch (error) {
+            if (error.status !== 401) throw error;
+          }
+
+          if (!refresh) {
+            clearSession();
+            throw new ApiError("Your session expired. Log in again to continue.", 401);
+          }
+
+          let result;
+          try {
+            result = await request(routes.refresh, { payload: { refresh } });
+          } catch (error) {
+            if (error.status !== 400 && error.status !== 401 && error.status !== 403) throw error;
+            clearSession();
+            throw new ApiError("Your session expired. Log in again to continue.", 401);
+          }
+          if (!result.access) {
+            clearSession();
+            throw new ApiError("Your session expired. Log in again to continue.", 401);
+          }
+          setSession(result.access, result.refresh || refresh);
+          try {
+            return await request(route, { payload, token: access });
+          } catch (error) {
+            if (error.status !== 401) throw error;
+            clearSession();
+            throw new ApiError("Your session expired. Log in again to continue.", 401);
+          }
+        },
+      };
+    }
+
+    const tripTypes = new Map([
+      ["oneway", "one-way"],
+      ["twoway", "two-way"],
+      ["round-trip", "same-trip-return"],
+      ["roundtrip", "same-trip-return"],
+      ["same-day-round-trip", "same-trip-return"],
+    ]);
+
+    const oneWayTypes = new Set(["one-way", "oneway-fixed"]);
+    const returnTypes = new Set(["two-way", "same-trip-return", "outstation", "new-outstation"]);
+    const bookableTypes = new Set(["local", ...oneWayTypes, ...returnTypes]);
+    const airportName = /\bairport\b/;
+    const airportPickupName = /\b(?:airport pick ?up|pick ?up from (?:the )?airport)\b/;
+    const airportDropName = /\b(?:airport drop|drop(?: ?off)? (?:to|at) (?:the )?airport)\b/;
+    const sightseeingName = /^sight ?seeing/;
+    const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
+
+    function packageType(pkg) {
+      let data = pkg?.package_data;
+      if (typeof data === "string") {
+        try {
+          data = JSON.parse(data);
+        } catch {
+          return "";
+        }
+      }
+      const type = String(data?.trip_type || data?.metadata?.trip_type || "")
+        .trim().toLowerCase().replace(/[\s_]+/g, "-");
+      return tripTypes.get(type) ?? type;
+    }
+
+    function normalizedPackageName(pkg) {
+      return String(pkg?.package_name ?? "")
+        .normalize("NFKC")
+        .toLowerCase()
+        .replace(/[\p{P}\s]+/gu, " ")
+        .trim();
+    }
+
+    function vehicleCategory(pkg) {
+      return String(pkg?.category || pkg?.car_model?.category || "").trim();
+    }
+
+    function availableCategories(list) {
+      const seen = new Map();
+      for (const pkg of list) {
+        const category = vehicleCategory(pkg);
+        if (!category) continue;
+        const key = category.toLowerCase();
+        if (!seen.has(key)) seen.set(key, category);
+      }
+      return [...seen.values()].sort((a, b) => a.localeCompare(b));
+    }
+
+    function isBookable(pkg) {
+      return Boolean(pkg && !pkg.is_corporate && vehicleCategory(pkg) && bookableTypes.has(packageType(pkg)));
+    }
+
+    function matchesService(pkg, service, direction, localType, outstationType) {
+      if (pkg.is_corporate) return false;
+      const type = packageType(pkg);
+      const name = normalizedPackageName(pkg);
+      if (service === "airport") {
+        const directionName = direction === "drop" ? airportDropName : airportPickupName;
+        return type === "local" && directionName.test(name);
+      }
+      if (service === "local") {
+        if (type !== "local") return false;
+        if (localType === "sightseeing") return sightseeingName.test(name);
+        return !airportName.test(name) && !sightseeingName.test(name);
+      }
+      if (outstationType === "one_way") return oneWayTypes.has(type);
+      return returnTypes.has(type) || type === "minimum-guarantee";
+    }
+
+    function enquiryType(service, outstationType, pkg) {
+      if (service !== "outstation") return "local";
+      const type = packageType(pkg);
+      if (oneWayTypes.has(type) || (!pkg && outstationType === "one_way")) return "one_way";
+      if (type === "outstation" || type === "new-outstation") return "outstation";
+      if (returnTypes.has(type)) return "round_trip";
+      return "outstation";
+    }
+
+    function needsReturnTime(outstationType, pkg) {
+      if (!pkg) return outstationType === "outstation";
+      return returnTypes.has(packageType(pkg));
+    }
+
+    function fareText(pkg) {
+      const value = pkg?.base_cost;
+      if (value == null || value === "" || !Number.isFinite(Number(value))) return "—";
+      const amount = currency.format(Number(value));
+      return packageType(pkg) === "new-outstation" ? `${amount} / day` : amount;
+    }
+
+    function tripTimestamp(value) {
+      if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
+      const date = new Date(`${value}:00+05:30`);
+      return Number.isNaN(date.getTime()) ? null : date.toISOString();
+    }
+
+    function buildTripPayload(action, trip, pkg, customer = {}) {
+      const {
+        service, direction, localType, outstationType, vehicleCategory: chosenCategory,
+        pickup, drop, start, end, passengers, luggage, flight, notes,
+      } = trip;
+      const details = [
+        service === "airport" ? `Airport ${direction}` : "",
+        service === "local" && localType === "sightseeing" ? "Sightseeing" : "",
+        flight && `Flight: ${flight}`,
+        notes,
+      ].filter(Boolean).join("\n");
+      const schedule = { start_ts: start };
+      if (end) schedule.return_ts = end;
+      if (passengers !== "") schedule.passengers = Number(passengers);
+      if (luggage !== "") schedule.luggage = Number(luggage);
+      const metadata = {
+        ...(customer?.name ? { customer_name: customer.name } : {}),
+        ...(customer?.mobile ? { customer_mobile: customer.mobile } : {}),
+        service,
+        ...(pkg?.package_name ? { package_name: pkg.package_name } : {}),
+        ...(flight ? { flight_number: flight } : {}),
+      };
+
+      if (action === "booking") {
+        return {
+          ...schedule,
+          ...metadata,
+          package_id: pkg.id,
+          start_location: { address: pickup },
+          ...(drop ? { drop_location: { address: drop } } : {}),
+          ...(details ? { notes: details } : {}),
+        };
+      }
+
+      const category = vehicleCategory(pkg) || chosenCategory || "";
+      const enquiryScope = service === "local" && localType === "sightseeing" ? "sightseeing" : service;
+      return {
+        ...schedule,
+        ...metadata,
+        enquiry: details || (pkg ? `Fare enquiry for ${pkg.package_name}` : `${enquiryScope} fare enquiry`),
+        trip_type: enquiryType(service, outstationType, pkg),
+        start_location_address: pickup,
+        ...(drop ? { drop_location_address: drop } : {}),
+        ...(pkg ? { package_id: pkg.id } : {}),
+        ...(category ? { vehicle_category: category } : {}),
+      };
+    }
+
+    const byId = id => document.getElementById(id);
+    const tripForm = byId("trip-form");
+    const loginForm = byId("login-form");
+    const loginDialog = byId("login-dialog");
+    const categorySelect = byId("vehicle-category");
+    const packageSelect = byId("package");
+    const pickup = byId("pickup");
+    const drop = byId("drop");
+    const returnAt = byId("return-at");
+    const mobile = byId("mobile");
+    const loginName = byId("login-name");
+    const otp = byId("otp");
+    const api = createUserApi({ apiBase, partnerCode, log: addActivity });
+
+    let service = "airport";
+    let packages = [];
+    let catalogueError = "";
+    let loadingPackages = false;
+    let loggingIn = false;
+    let submitting = false;
+    let codeSent = false;
+    const submittedActions = new Set();
+
+    const text = (id, value) => { byId(id).textContent = value; };
+    const direction = () => tripForm.elements["airport-direction"].value;
+    const localType = () => tripForm.elements["local-type"].value;
+    const outstationType = () => tripForm.elements["outstation-type"].value;
+    const selectedCategory = () => categorySelect.value;
+    const servicePackages = () => packages.filter(pkg => matchesService(pkg, service, direction(), localType(), outstationType()));
+    const visiblePackages = () => {
+      const category = selectedCategory().toLowerCase();
+      return servicePackages().filter(pkg => !category || vehicleCategory(pkg).toLowerCase() === category);
+    };
+    const selectedPackage = () => packages.find(pkg => String(pkg.id) === packageSelect.value);
+
+    function addActivity() {}
+
+    function clearActivity() {}
+
+    function resetTripResult() {
+      submittedActions.clear();
+      text("trip-error", "");
+      byId("trip-result").hidden = true;
+      text("trip-result", "");
+      updateControls();
+    }
+
+    function updateControls() {
+      const firstName = (api.customer.name || "").trim().split(/\s+/)[0];
+      byId("login-button").textContent = api.signedIn
+        ? (firstName ? `Hi, ${firstName}` : "Account")
+        : "Login";
+      byId("login-button").disabled = submitting || loadingPackages;
+      byId("trip-fields").disabled = submitting;
+      for (const button of tripForm.querySelectorAll("button[type=submit]")) {
+        button.disabled = loadingPackages || submitting || submittedActions.has(button.value);
+      }
+      for (const button of document.querySelectorAll("[data-service]")) button.disabled = submitting;
+      byId("catalogue-refresh").disabled = loadingPackages || submitting;
+      byId("fare-rows").querySelectorAll("button").forEach(button => { button.disabled = submitting; });
+    }
+
+    function renderTripFields() {
+      const pkg = selectedPackage();
+      const airport = service === "airport";
+      const local = service === "local";
+      const outstation = service === "outstation";
+      const airportPickup = airport && direction() === "pickup";
+      const needsReturn = outstation && needsReturnTime(outstationType(), pkg);
+      byId("airport-fields").hidden = !airport;
+      byId("local-fields").hidden = !local;
+      byId("outstation-fields").hidden = !outstation;
+      byId("flight-field").hidden = !airport;
+      byId("pickup-field").classList.toggle("full", local);
+      byId("drop-field").hidden = local;
+      drop.required = !local;
+      byId("return-field").hidden = !needsReturn;
+      returnAt.required = needsReturn;
+      text("pickup-label", airportPickup ? "Airport and terminal" : "Pickup address");
+      text("drop-label", airport && !airportPickup ? "Airport and terminal" : "Drop address");
+      pickup.placeholder = airportPickup ? "e.g. Mumbai airport, Terminal 2" : "Area, address, or pickup point";
+      drop.placeholder = airport && !airportPickup ? "e.g. Mumbai airport, Terminal 2" : "Area, address, or destination";
+      text("package-hint", pkg && !isBookable(pkg)
+        ? "This package is available for enquiries."
+        : "Choose a package to book. You can send an enquiry without one.");
+    }
+
+    function showBooking() {
+      byId("book-heading").focus();
+    }
+
+    function renderCatalogue() {
+      const matchedService = servicePackages();
+      const categories = availableCategories(matchedService);
+      const previousCategory = categorySelect.value;
+      let categoryOption = "Log in to load car categories";
+      if (loadingPackages && !categories.length) {
+        categoryOption = "Loading car categories…";
+      } else if (catalogueError && !categories.length) {
+        categoryOption = "Car categories unavailable";
+      } else if (api.signedIn || categories.length) {
+        categoryOption = categories.length ? "All car categories" : "No car categories available";
+      }
+      categorySelect.disabled = !categories.length;
+      categorySelect.replaceChildren(new Option(categoryOption, ""));
+      for (const category of categories) {
+        categorySelect.add(new Option(category, category));
+      }
+      if (categories.includes(previousCategory)) {
+        categorySelect.value = previousCategory;
+      } else if (previousCategory) {
+        resetTripResult();
+      }
+
+      const available = visiblePackages();
+      const previous = packageSelect.value;
+      let status = "Log in to see available packages and vehicle categories.";
+      let option = "Log in to load packages";
+
+      if (loadingPackages) {
+        status = "Loading package fares…";
+        if (!available.length) option = "Loading packages…";
+      } else if (catalogueError) {
+        status = catalogueError;
+        if (!available.length) option = "Packages unavailable";
+      } else if (api.signedIn) {
+        status = available.length
+          ? (selectedCategory()
+            ? "Base fares for the selected service and car category. Choose a package to use it in your trip."
+            : "Base fares for the selected service. Choose a package to use it in your trip.")
+          : "No packages match this service. You can still send a fare enquiry.";
+        option = available.length ? "Choose a package" : "No matching packages";
+      }
+
+      text("catalogue-status", status);
+      byId("catalogue-login").hidden = api.signedIn;
+      byId("catalogue-refresh").hidden = !api.signedIn;
+      byId("fare-table").hidden = !available.length;
+      packageSelect.disabled = !available.length;
+      packageSelect.replaceChildren(new Option(option, ""));
+
+      const rows = document.createDocumentFragment();
+      for (const pkg of available) {
+        const category = vehicleCategory(pkg) || "Unspecified";
+        const price = fareText(pkg);
+        packageSelect.add(new Option(`${pkg.package_name} · ${category} · ${price}`, pkg.id));
+        const row = document.createElement("tr");
+        for (const value of [pkg.package_name, category, price]) row.insertCell().textContent = value;
+        const choose = document.createElement("button");
+        choose.type = "button";
+        choose.className = "button outline";
+        choose.textContent = "Choose";
+        choose.setAttribute("aria-label", `Choose ${pkg.package_name}, ${category}`);
+        choose.addEventListener("click", () => {
+          packageSelect.value = String(pkg.id);
+          resetTripResult();
+          renderTripFields();
+          showBooking();
+        });
+        row.insertCell().append(choose);
+        rows.append(row);
+      }
+      byId("fare-rows").replaceChildren(rows);
+      if (available.some(pkg => String(pkg.id) === previous)) packageSelect.value = previous;
+      else if (previous) resetTripResult();
+      renderTripFields();
+      updateControls();
+    }
+
+    async function loadPackages() {
+      if (!api.signedIn || loadingPackages || submitting) return;
+      loadingPackages = true;
+      catalogueError = "";
+      renderCatalogue();
+      try {
+        const result = await api.authenticated(routes.packages);
+        if (!Array.isArray(result.packages)) throw new ApiError("Django did not return a package list.");
+        packages = result.packages;
+      } catch (error) {
+        if (!api.signedIn) packages = [];
+        catalogueError = packages.length
+          ? `Could not refresh packages. Showing the last loaded catalogue. ${error.message}`
+          : error.message;
+      } finally {
+        loadingPackages = false;
+        renderCatalogue();
+      }
+    }
+
+    function renderLogin() {
+      loginForm.hidden = api.signedIn;
+      byId("account").hidden = !api.signedIn;
+      const { name: signedName, mobile: signedMobile } = api.customer;
+      text(
+        "account-summary",
+        signedName
+          ? `Signed in as ${signedName}${signedMobile ? ` (${signedMobile})` : ""}.`
+          : "Signed in to City Coolcab.",
+      );
+      text("login-heading", api.signedIn ? "Your account" : "Login");
+      loginName.readOnly = codeSent;
+      mobile.readOnly = codeSent;
+      byId("otp-field").hidden = !codeSent;
+      otp.disabled = !codeSent;
+      otp.required = codeSent;
+      byId("change-mobile").hidden = !codeSent;
+      byId("change-mobile").disabled = loggingIn;
+      byId("close-login").disabled = loggingIn;
+      const otpSubmit = byId("otp-submit");
+      otpSubmit.disabled = loggingIn || !partnerCode.trim();
+      otpSubmit.textContent = codeSent ? "Verify and log in" : "Send code";
+      text("login-status", codeSent ? "Enter the code sent to your mobile." : "");
+    }
+
+    function openLogin() {
+      text("login-error", partnerCode.trim() ? "" : "Set the City Coolcab partner code in config.mjs to enable login.");
+      renderLogin();
+      loginDialog.showModal();
+    }
+
+    function resetLogin() {
+      codeSent = false;
+      loginForm.reset();
+      text("login-error", "");
+      renderLogin();
+    }
+
+    loginForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (loggingIn || !partnerCode.trim()) return;
+      text("login-error", "");
+      loggingIn = true;
+      renderLogin();
+      try {
+        const customerName = loginName.value.trim();
+        if (!customerName) throw new ApiError("Enter your name.");
+        if (!codeSent) {
+          await api.sendOtp(mobile.value, customerName);
+          codeSent = true;
+        } else {
+          await api.verifyOtp({ mobile: mobile.value, otp: otp.value, name: customerName });
+          resetLogin();
+          loginDialog.close();
+          await loadPackages();
+        }
+      } catch (error) {
+        text("login-error", error.message);
+      } finally {
+        loggingIn = false;
+        renderLogin();
+        if (codeSent && loginDialog.open) otp.focus();
+      }
+    });
+
+    const serviceLabels = {
+      airport: "Airport Transfers",
+      local: "City Local",
+      outstation: "Outstation Drive",
+    };
+
+    function syncServiceBackdrop() {
+    byId("book").dataset.activeService = service;
+
+    byId("trip-form").closest(".panel").dataset.activeService = service;
+
+    text("service-mode-pill", serviceLabels[service] || "Airport Transfers");
+}
+
+    function changeService(nextService, fromCard) {
+      if (service !== nextService) {
+        service = nextService;
+        categorySelect.value = "";
+        packageSelect.value = "";
+        pickup.value = "";
+        drop.value = "";
+        returnAt.value = "";
+        for (const button of document.querySelectorAll(".segments [data-service]")) {
+          button.setAttribute("aria-pressed", String(button.dataset.service === service));
+        }
+        syncServiceBackdrop();
+        resetTripResult();
+        renderCatalogue();
+      }
+      if (fromCard) showBooking();
+    }
+
+    function collectTrip() {
+      const start = tripTimestamp(`${byId("pickup-date").value}T${byId("pickup-time").value}`);
+      if (!start || Date.parse(start) <= Date.now()) throw new ApiError("Choose a future pickup date and time.");
+      const end = returnAt.required ? tripTimestamp(returnAt.value) : null;
+      if (returnAt.required && (!end || end <= start)) {
+        throw new ApiError("Choose a return date and time after pickup.");
+      }
+      if (!pickup.value.trim() || (drop.required && !drop.value.trim())) {
+        throw new ApiError("Enter the required pickup and drop addresses.");
+      }
+      return {
+        service, direction: direction(), localType: localType(), outstationType: outstationType(),
+        vehicleCategory: selectedCategory(), start, end,
+        pickup: pickup.value.trim(), drop: drop.required ? drop.value.trim() : "",
+        passengers: byId("passengers").value, luggage: byId("luggage").value,
+        flight: service === "airport" ? byId("flight").value.trim() : "",
+        notes: byId("notes").value.trim(),
+      };
+    }
+
+    tripForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const action = event.submitter?.value || "enquiry";
+      if (loadingPackages || submitting || submittedActions.has(action)) return;
+      if (!api.signedIn) {
+        openLogin();
+        return;
+      }
+      text("trip-error", "");
+      byId("trip-result").hidden = true;
+      try {
+        const pkg = selectedPackage();
+        const trip = collectTrip();
+        if (action === "booking" && !isBookable(pkg)) {
+          throw new ApiError("Choose a bookable package to continue.");
+        }
+        const payload = buildTripPayload(action, trip, pkg, api.customer);
+        submitting = true;
+        updateControls();
+        const result = await api.authenticated(routes[action], payload);
+        const reference = action === "booking" ? (result.booking_number ?? result.booking_id) : (result.id ?? result.enquiry_id);
+        if (reference == null) throw new ApiError("Django did not return a submission reference.", 0);
+        submittedActions.add(action);
+        const label = action === "booking" ? "Booking created" : "Fare enquiry sent";
+        text("trip-result", `${label} · Reference ${reference}`);
+        byId("trip-result").hidden = false;
+      } catch (error) {
+        text("trip-error", submitting && (error.status === 0 || error.status >= 500 || error.status < 300)
+          ? `${error.message} Check with City Coolcab before resubmitting.`
+          : error.message);
+        if (!api.signedIn) {
+          packages = [];
+          catalogueError = error.message;
+          renderCatalogue();
+        }
+      } finally {
+        submitting = false;
+        updateControls();
+      }
+    });
+
+    document.querySelectorAll("[data-service]").forEach(button => {
+      button.addEventListener("click", () => changeService(button.dataset.service, button.classList.contains("service-card")));
+    });
+    tripForm.addEventListener("input", resetTripResult);
+    byId("airport-fields").addEventListener("change", () => {
+      [pickup.value, drop.value] = [drop.value, pickup.value];
+      renderCatalogue();
+    });
+    byId("local-fields").addEventListener("change", renderCatalogue);
+    byId("outstation-fields").addEventListener("change", renderCatalogue);
+    categorySelect.addEventListener("change", renderCatalogue);
+    packageSelect.addEventListener("change", renderTripFields);
+    byId("catalogue-refresh").addEventListener("click", loadPackages);
+    byId("catalogue-login").addEventListener("click", openLogin);
+    byId("login-button").addEventListener("click", openLogin);
+    byId("close-login").addEventListener("click", () => { if (!loggingIn) loginDialog.close(); });
+    loginDialog.addEventListener("cancel", event => { if (loggingIn) event.preventDefault(); });
+    byId("change-mobile").addEventListener("click", () => {
+      resetLogin();
+      mobile.focus();
+    });
+    byId("logout").addEventListener("click", () => {
+      api.clearSession();
+      packages = [];
+      catalogueError = "";
+      tripForm.reset();
+      categorySelect.value = "";
+      packageSelect.value = "";
+      resetTripResult();
+      resetLogin();
+      clearActivity();
+      renderCatalogue();
+      loginDialog.close();
+    });
+
+    syncServiceBackdrop();
+    renderCatalogue();
+    if (api.signedIn) loadPackages();
+  })();
+  </script>
+  <script>
+  (() => {
+    "use strict";
+    const nav = document.getElementById("primary-nav");
+    const menuToggle = document.getElementById("menu-toggle");
+    if (!nav || !menuToggle) return;
+
+    const closeAllMenus = (except = null) => {
+      nav.querySelectorAll(".nav-item.open, .has-submenu.open").forEach(item => {
+        if (except && (item === except || item.contains(except))) return;
+        item.classList.remove("open");
+        const trigger = item.querySelector(":scope > button");
+        if (trigger) trigger.setAttribute("aria-expanded", "false");
+      });
+    };
+
+    const closeMobileNav = () => {
+      nav.classList.remove("mobile-open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      closeAllMenus();
+    };
+
+    menuToggle.addEventListener("click", () => {
+      const opening = !nav.classList.contains("mobile-open");
+      nav.classList.toggle("mobile-open", opening);
+      menuToggle.setAttribute("aria-expanded", String(opening));
+      if (!opening) closeAllMenus();
+    });
+
+    nav.querySelectorAll(".nav-trigger, .submenu-trigger").forEach(trigger => {
+      trigger.addEventListener("click", event => {
+        event.stopPropagation();
+        const item = trigger.parentElement;
+        const willOpen = !item.classList.contains("open");
+        closeAllMenus(item);
+        item.classList.toggle("open", willOpen);
+        trigger.setAttribute("aria-expanded", String(willOpen));
+      });
+    });
+
+    nav.querySelectorAll("a[data-pick-service]").forEach(link => {
+      link.addEventListener("click", () => {
+        const service = link.dataset.pickService;
+        const sub = link.dataset.pickSub;
+        const segBtn = document.querySelector(`.segments [data-service="${service}"]`);
+        if (segBtn) segBtn.click();
+        if (service === "local" && sub) {
+          const radio = document.querySelector(`input[name="local-type"][value="${sub}"]`);
+          if (radio && !radio.checked) {
+            radio.checked = true;
+            radio.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        }
+        if (service === "outstation" && sub) {
+          const radio = document.querySelector(`input[name="outstation-type"][value="${sub}"]`);
+          if (radio && !radio.checked) {
+            radio.checked = true;
+            radio.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        }
+        closeMobileNav();
+      });
+    });
+
+    nav.querySelectorAll("a:not([data-pick-service])").forEach(link => {
+      link.addEventListener("click", closeMobileNav);
+    });
+
+    document.addEventListener("click", event => {
+      if (!event.target.closest(".top-pill")) {
+        closeMobileNav();
+      }
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        closeMobileNav();
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

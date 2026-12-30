@@ -1,0 +1,1387 @@
+openapi: 3.0.3
+info:
+  title: Gryfl Consumer App BFF API
+  description: |
+    OpenAPI for all HTTP APIs used by the Gryfl consumer app.
+
+    The browser calls Next.js Route Handlers (BFF). Most handlers proxy to the Gryfl
+    backend (`PRONTO_API_BASE_URL`, default `https://pronto-cabs.com/prontoapi/v1`).
+
+    **Public URL shapes** (Next `basePath` is `/app`):
+    - `/app/api/...` — local / default
+    - `/app/__consumer/...` — production when nginx owns `/api` (rewrite → `/api/...`)
+
+    Paths below are relative to the BFF base (without `/app`).
+
+    **Auth:** Bearer JWT (`Authorization: Bearer <access_token>`).
+    **Partner:** `X-Partner-Code` (often defaults to `annapurna` in handlers).
+
+    **Shared Gryfl proxy envelope** (most JSON endpoints):
+    ```json
+    { "success": true, "status": 200, "data": { } }
+    ```
+    Local failures often return `{ "success": false, "message": "..." }`.
+
+    External (non-BFF) calls used by the app are listed under tags `external`.
+  version: 1.0.0
+  contact:
+    name: Gryfl Consumer App
+
+servers:
+  - url: https://gryfl.com/app/__consumer
+    description: Production BFF base (gryfl.com)
+  - url: https://prontocabs.in/app/__consumer
+    description: Internal/test BFF base (prontocabs.in)
+
+tags:
+  - name: auth
+    description: OTP login
+  - name: partner
+    description: Partner branding / profile
+  - name: user
+    description: End-user profile and image
+  - name: enquiry
+    description: Enquiry create/list, packages, terms
+  - name: booking
+    description: Spot booking and booking history
+  - name: duty-slip
+    description: Duty slip fetch and signed upload URL
+  - name: places
+    description: Google Places via BFF (API key server-side)
+  - name: meta
+    description: Deploy / version checks
+  - name: external
+    description: Direct browser calls outside the BFF
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token from OTP verify (`token` / `access` / `access_token`).
+    partnerCode:
+      type: apiKey
+      in: header
+      name: X-Partner-Code
+      description: Partner referral code (e.g. annapurna).
+
+  parameters:
+    PartnerCodeHeader:
+      name: X-Partner-Code
+      in: header
+      required: false
+      schema:
+        type: string
+        default: annapurna
+      description: Partner code; many handlers default to annapurna when omitted.
+
+  schemas:
+    ProxySuccessEnvelope:
+      type: object
+      required: [success, status, data]
+      properties:
+        success:
+          type: boolean
+          example: true
+        status:
+          type: integer
+          example: 200
+        data:
+          description: Upstream JSON body (shape varies by endpoint).
+          nullable: true
+
+    ProxyErrorEnvelope:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+        status:
+          type: integer
+
+    LocationLatLng:
+      type: object
+      required: [latitude, longitude]
+      properties:
+        latitude:
+          type: number
+        longitude:
+          type: number
+
+    BookingLocation:
+      type: object
+      required: [address]
+      properties:
+        address:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        city:
+          type: string
+          nullable: true
+
+    LoginOtpRequest:
+      type: object
+      required: [mobile, partnerCode]
+      properties:
+        mobile:
+          type: string
+          description: E.164 preferred (client normalizes to +…).
+          example: "+919876543210"
+        partnerCode:
+          type: string
+          example: annapurna
+        whatsapp_otp:
+          type: boolean
+          default: true
+
+    LoginOtpVerifyRequest:
+      type: object
+      required: [mobile, otp, partnerCode]
+      properties:
+        mobile:
+          type: string
+        otp:
+          type: string
+        partnerCode:
+          type: string
+        whatsapp_otp:
+          type: boolean
+          default: true
+        name:
+          type: string
+          default: Consumer
+        apiKey:
+          type: string
+          description: Sent by client; BFF currently ignores.
+        partnerId:
+          type: integer
+          description: Sent by client; BFF currently ignores.
+
+    LoginOtpVerifyData:
+      type: object
+      description: Upstream auth payload (field names vary).
+      properties:
+        token:
+          type: string
+        access:
+          type: string
+        access_token:
+          type: string
+        refreshToken:
+          type: string
+        refresh:
+          type: string
+        refresh_token:
+          type: string
+        user:
+          type: object
+          additionalProperties: true
+
+    PartnerProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        base64_icon:
+          type: string
+        vehicle_categories:
+          type: array
+          items:
+            type: string
+        about_info:
+          type: string
+        mobile:
+          type: string
+        email:
+          type: string
+        whatsapp:
+          type: string
+        city:
+          type: string
+        address:
+          type: string
+        highlights:
+          description: string, string[], or structured pills object
+          nullable: true
+        rating:
+          type: string
+        segment:
+          type: string
+        partnership_level:
+          type: string
+      additionalProperties: true
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          nullable: true
+        full_name:
+          type: string
+          nullable: true
+        mobile:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+          nullable: true
+        whatsapp:
+          type: string
+          nullable: true
+        gender:
+          type: string
+          nullable: true
+        image_id:
+          type: integer
+          nullable: true
+        dob:
+          type: string
+          nullable: true
+        email_verified:
+          type: boolean
+        whatsapp_verified:
+          type: boolean
+        mobile_verified:
+          type: boolean
+      additionalProperties: true
+
+    UserProfileUpdateRequest:
+      type: object
+      required: [mobile]
+      properties:
+        mobile:
+          type: string
+        name:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        whatsapp:
+          type: string
+          nullable: true
+        gender:
+          type: string
+          nullable: true
+
+    EnquiryCreateRequest:
+      type: object
+      required: [enquiry, trip_type, start_ts, start_location, start_location_address, passengers, luggage]
+      properties:
+        enquiry:
+          type: string
+        trip_type:
+          type: string
+          description: e.g. one_way, round_trip, local, outstation, trip_share, new_outstation
+        start_ts:
+          type: string
+          format: date-time
+        return_ts:
+          type: string
+          format: date-time
+        start_location:
+          $ref: '#/components/schemas/LocationLatLng'
+        start_location_address:
+          type: string
+        drop_location:
+          $ref: '#/components/schemas/LocationLatLng'
+        drop_location_address:
+          type: string
+        vehicle_category:
+          type: string
+        visit_locations:
+          type: array
+          items:
+            type: array
+            minItems: 2
+            maxItems: 2
+            items:
+              type: number
+          description: Optional [lat, lng] pairs for freeform enquiry.
+        passengers:
+          type: integer
+          minimum: 1
+        luggage:
+          type: integer
+          minimum: 0
+        package_id:
+          type: integer
+          description: Set when enquiring from a package.
+
+    EnquiryListItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        enquiry_id:
+          type: integer
+        enquiry:
+          type: string
+        message:
+          type: string
+        trip_type:
+          type: string
+        start_location_address:
+          type: string
+        drop_location_address:
+          type: string
+        start_ts:
+          type: string
+        return_ts:
+          type: string
+        status:
+          type: string
+        package_id:
+          type: integer
+          nullable: true
+        booking:
+          type: object
+          additionalProperties: true
+          nullable: true
+      additionalProperties: true
+
+    EnquiryPackage:
+      type: object
+      properties:
+        id:
+          type: integer
+        package_name:
+          type: string
+        base_cost:
+          type: number
+        is_corporate:
+          type: boolean
+        is_visible_to_customer:
+          type: boolean
+        category:
+          type: string
+          nullable: true
+        car_model:
+          type: object
+          additionalProperties: true
+          nullable: true
+        package_data:
+          type: object
+          additionalProperties: true
+        serving_cities:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+          nullable: true
+        terms_and_conditions:
+          type: string
+          nullable: true
+        image_urls:
+          type: array
+          items:
+            type: string
+        bookings:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      additionalProperties: true
+
+    EnquiryPackagesData:
+      type: object
+      properties:
+        packages:
+          type: array
+          items:
+            $ref: '#/components/schemas/EnquiryPackage'
+
+    EnquiryTermsData:
+      type: object
+      properties:
+        terms:
+          type: string
+          nullable: true
+
+    BookingCreateRequest:
+      type: object
+      required: [package_id, start_ts, start_location]
+      properties:
+        package_id:
+          type: integer
+        start_ts:
+          type: string
+          format: date-time
+        return_ts:
+          type: string
+          format: date-time
+          description: Required for some outstation packages.
+        start_location:
+          $ref: '#/components/schemas/BookingLocation'
+        drop_location:
+          $ref: '#/components/schemas/BookingLocation'
+        visit_locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingLocation'
+        passengers:
+          type: integer
+        luggage:
+          type: integer
+        notes:
+          type: string
+
+    BookingCreateData:
+      type: object
+      properties:
+        booking_id:
+          type: integer
+      additionalProperties: true
+
+    BookingHistoryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        booking_id:
+          type: integer
+        booking_number:
+          type: string
+        status:
+          type: string
+        cost_details:
+          type: object
+          additionalProperties: true
+      additionalProperties: true
+
+    DutySlipTripDetails:
+      type: object
+      properties:
+        booking_id:
+          type: integer
+        trip_id:
+          type: integer
+          nullable: true
+        passenger_name:
+          type: string
+        start_address:
+          type: string
+        drop_address:
+          type: string
+        start_date_booked:
+          type: string
+        start_time_booked:
+          type: string
+        start_datetime:
+          type: string
+        end_datetime:
+          type: string
+        start_odometer:
+          type: number
+          nullable: true
+        end_odometer:
+          type: number
+          nullable: true
+        vehicle_number:
+          type: string
+        vehicle_category:
+          type: string
+      additionalProperties: true
+
+    DutySlipGetData:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [completed, pending]
+        trip_details:
+          $ref: '#/components/schemas/DutySlipTripDetails'
+        duty_slip_url:
+          type: string
+          nullable: true
+
+    DutySlipPostRequest:
+      type: object
+      required: [booking_id]
+      properties:
+        booking_id:
+          type: integer
+
+    DutySlipPostData:
+      type: object
+      properties:
+        upload_url:
+          type: string
+          format: uri
+          description: Signed URL; client PUTs PDF directly (not via BFF).
+
+    PlaceSuggestion:
+      type: object
+      properties:
+        placeId:
+          type: string
+        description:
+          type: string
+        primaryText:
+          type: string
+        secondaryText:
+          type: string
+
+    PlaceDetails:
+      type: object
+      properties:
+        placeId:
+          type: string
+        address:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+
+    VersionData:
+      type: object
+      properties:
+        version:
+          type: string
+          example: "1.0"
+
+    GoogleTranslateRequest:
+      type: object
+      required: [q, target]
+      properties:
+        q:
+          type: array
+          items:
+            type: string
+        target:
+          type: string
+          description: Target language code (e.g. hi, mr). Skipped for en.
+
+paths:
+  /auth/login-otp:
+    post:
+      tags: [auth]
+      summary: Request login OTP
+      description: |
+        Sends a one-time password (OTP) SMS to the customer's mobile number so they can
+        sign in to the Gryfl consumer app.
+
+        **When used:** Login screen — after the user enters phone number and partner code
+        (from referral / deeplink / default).
+
+        **Auth:** Public (no Bearer token). Partner code is required in the JSON body
+        and is also forwarded as `X-Partner-Code` (lowercased).
+
+        **Notes:**
+        - Mobile must be a valid Indian-style number expected by upstream.
+        - Partner must exist; wrong partner yields upstream error in the proxy envelope.
+
+        **Upstream:** `POST {PRONTO_API_BASE_URL}/user/auth/login/otp/`
+      operationId: postLoginOtp
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginOtpRequest'
+      responses:
+        '200':
+          description: Upstream success/error wrapped in proxy envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxySuccessEnvelope'
+        '400':
+          description: Missing mobile or partnerCode
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxyErrorEnvelope'
+        '500':
+          description: Proxy failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxyErrorEnvelope'
+
+  /auth/login-otp-verify:
+    post:
+      tags: [auth]
+      summary: Verify login OTP
+      description: |
+        Verifies the OTP entered by the customer and returns JWT access (and related)
+        tokens plus a minimal user payload for session bootstrap.
+
+        **When used:** Login screen — after OTP is entered (or auto-filled).
+
+        **Auth:** Public. Requires `mobile`, `otp`, and `partnerCode` in the body.
+
+        **Notes:**
+        - On success the app stores the token and may honor `returnTo` (e.g. duty slip deeplink).
+        - Failed / expired OTP returns an error message inside the proxy envelope.
+
+        **Upstream:** `POST {PRONTO_API_BASE_URL}/user/auth/login/otp-verify/`
+      operationId: postLoginOtpVerify
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginOtpVerifyRequest'
+      responses:
+        '200':
+          description: Tokens + user in `data`
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProxySuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/LoginOtpVerifyData'
+        '400':
+          description: Missing mobile, otp, or partnerCode
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxyErrorEnvelope'
+
+  /partner/profile:
+    get:
+      tags: [partner]
+      summary: Get partner profile / branding
+      description: |
+        Returns partner branding and profile fields used to theme the consumer app
+        (name, logo, support contacts, feature flags, etc.) for the given partner code.
+
+        **When used:** Login, dashboard shell, packages, support — whenever partner
+        branding must be loaded or refreshed.
+
+        **Auth:** Optional. May be called before login with only `X-Partner-Code`,
+        or authenticated after login.
+
+        **Notes:**
+        - Path is configurable via `PRONTO_PARTNER_PROFILE_PATH` (default upstream
+          `GET .../user/partner`).
+        - Partner code typically comes from install referrer / deeplink `partner=`.
+
+        **Upstream:** `GET {PRONTO_API_BASE_URL}/user/partner`
+      operationId: getPartnerProfile
+      parameters:
+        - $ref: '#/components/parameters/PartnerCodeHeader'
+      security:
+        - {}
+        - bearerAuth: []
+          partnerCode: []
+      responses:
+        '200':
+          description: Partner profile in `data`
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProxySuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PartnerProfile'
+
+  /user/profile:
+    get:
+      tags: [user]
+      summary: Get end-user profile
+      description: |
+        Fetches the logged-in customer's profile (name, contact, preferences, image
+        object id, etc.) for the account dashboard and profile screens.
+
+        **When used:** Profile page, post-login hydration, anywhere user details are shown.
+
+        **Auth:** Bearer JWT + `X-Partner-Code`.
+
+        **Upstream:** `GET {PRONTO_API_BASE_URL}/user/user/profile/`
+      operationId: getUserProfile
+      parameters:
+        - $ref: '#/components/parameters/PartnerCodeHeader'
+      security:
+        - bearerAuth: []
+          partnerCode: []
+      responses:
+        '200':
+          description: Profile in `data`
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProxySuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/UserProfile'
+    put:
+      tags: [user]
+      summary: Update end-user profile
+      description: |
+        Updates editable fields on the logged-in customer's profile (e.g. name, email,
+        address fields accepted by upstream).
+
+        **When used:** Profile edit / save flow.
+
+        **Auth:** Bearer JWT + `X-Partner-Code`.
+
+        **Notes:** Body is passed through to upstream; only fields supported by the
+        Gryfl user service are persisted.
+
+        **Upstream:** `PUT {PRONTO_API_BASE_URL}/user/user/profile/`
+      operationId: putUserProfile
+      parameters:
+        - $ref: '#/components/parameters/PartnerCodeHeader'
+      security:
+        - bearerAuth: []
+          partnerCode: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserProfileUpdateRequest'
+      responses:
+        '200':
+          description: Updated profile envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxySuccessEnvelope'
+
+  /user/data/image:
+    get:
+      tags: [user]
+      summary: Download user profile image
+      description: |
+        Downloads the customer's profile photo as **raw image bytes** (not a JSON
+        proxy envelope) for avatar display.
+
+        **When used:** Profile / header avatar when an `object_id` is known.
+
+        **Auth:** Bearer JWT + `X-Partner-Code`.
+
+        **Notes:**
+        - `object_id` is required and numeric.
+        - Optional `size` (e.g. `large`) selects a variant when upstream supports it.
+        - Response `Content-Type` is an image media type.
+
+        **Upstream:** `GET {PRONTO_API_BASE_URL}/user/data/image/?object_id=&size=`
+      operationId: getUserImage
+      parameters:
+        - name: object_id
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: '^[0-9]+$'
+          description: Upstream image object id from the user profile.
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: string
+            example: large
+          description: Optional size variant (e.g. large, medium, thumb).
+        - $ref: '#/components/parameters/PartnerCodeHeader'
+      security:
+        - bearerAuth: []
+          partnerCode: []
+      responses:
+        '200':
+          description: Image bytes
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Missing/invalid object_id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxyErrorEnvelope'
+    put:
+      tags: [user]
+      summary: Upload user profile image
+      description: |
+        Uploads a new profile photo for the logged-in customer via multipart form.
+
+        **When used:** Profile photo change.
+
+        **Auth:** Bearer JWT + `X-Partner-Code`.
+
+        **Notes:**
+        - Form field name must be `image`.
+        - Client should keep uploads to image/* and typically ≤ 5MB.
+        - Success returns the usual JSON proxy envelope (not the image bytes).
+
+        **Upstream:** `PUT {PRONTO_API_BASE_URL}/user/data/image/` (multipart)
+      operationId: putUserImage
+      parameters:
+        - $ref: '#/components/parameters/PartnerCodeHeader'
+      security:
+        - bearerAuth: []
+          partnerCode: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: image/* ≤ 5MB
+      responses:
+        '200':
+          description: Upload result envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxySuccessEnvelope'
+
+  /enquiry:
+    get:
+      tags: [enquiry]
+      summary: List user enquiries
+      description: |
+        Lists ride enquiries previously submitted by the logged-in customer
+        (quotes / requests awaiting partner response).
+
+        **When used:** Dashboard → Enquiries list (and refresh after create).
+
+        **Auth:** Bearer JWT + `X-Partner-Code`.
+
+        **Notes:**
+        - Extra query params are passed through to upstream when present.
+        - `data` shape varies: array, or object with `results` / `items` /
+          `enquiries` / `data` — the app normalizes these.
+
+        **Upstream:** `GET {PRONTO_API_BASE_URL}/user/enquiry/`
+      operationId: listEnquiries
+      parameters:
+        - $ref: '#/components/parameters/PartnerCodeHeader'
+      security:
+        - bearerAuth: []
+          partnerCode: []
+      responses:
+        '200':
+          description: |
+            `data` may be an array or an object with `results` / `items` / `enquiries` / `data`.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProxySuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        oneOf:
+                          - type: array
+                            items:
+                              $ref: '#/components/schemas/EnquiryListItem'
+                          - type: object
+                            additionalProperties: true
+    post:
+      tags: [enquiry]
+      summary: Create enquiry
+      description: |
+        Creates a new ride enquiry (trip request) for the logged-in customer so the
+        partner can quote / respond.
+
+        **When used:** Enquiry form submit (deeplink prefill supported for trip fields).
+
+        **Auth:** Bearer JWT + `X-Partner-Code`.
+
+        **Notes:** Request body is largely passthrough to upstream (trip type, places,
+        dates, vehicle category, passengers, notes, optional package linkage, etc.).
+
+        **Upstream:** `POST {PRONTO_API_BASE_URL}/user/enquiry/`
+      operationId: createEnquiry
+      parameters:
+        - $ref: '#/components/parameters/PartnerCodeHeader'
+      security:
+        - bearerAuth: []
+          partnerCode: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnquiryCreateRequest'
+      responses:
+        '200':
+          description: Created enquiry envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxySuccessEnvelope'
+        '201':
+          description: Created (if upstream returns 201)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxySuccessEnvelope'
+
+  /enquiry/packages:
+    get:
+      tags: [enquiry]
+      summary: List customer-visible packages for user partner
+      description: |
+        Returns packages the partner has published for the consumer app (fixed /
+        curated trip offers customers can browse and book).
+
+        **When used:** Packages listing and package deeplink (`package_id`) flows.
+
+        **Auth:** Bearer JWT + `X-Partner-Code`. Partner scope follows the JWT user.
+
+        **Visibility (upstream must satisfy all):**
+        1. Same partner as the authenticated user
+        2. `is_visible_to_customer=true` ("Visible to customer app" in partner dashboard)
+        3. `is_deleted=false`
+        4. Required route fields present (local packages need source; others need
+           source + destination)
+
+        **Client-side:** The Gryfl consumer app may additionally hide outdated
+        trip-share schedules after the response is received.
+
+        **Upstream:** `GET {PRONTO_API_BASE_URL}/user/enquiry/packages/`
+      operationId: listEnquiryPackages
+      parameters:
+        - $ref: '#/components/parameters/PartnerCodeHeader'
+      security:
+        - bearerAuth: []
+          partnerCode: []
+      responses:
+        '200':
+          description: Packages list in `data.packages`
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProxySuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/EnquiryPackagesData'
+
+  /enquiry/terms:
+    get:
+      tags: [enquiry]
+      summary: Get proforma terms for trip type
+      description: |
+        Fetches partner / trip-type proforma terms & conditions shown before the
+        customer submits an enquiry or booking (charges, inclusions, cancellation, etc.).
+
+        **When used:** Enquiry / booking confirmation UI when terms must be displayed.
+
+        **Auth:** Bearer JWT + `X-Partner-Code`.
+
+        **Query:**
+        - `trip_type` (required) — e.g. one_way, round_trip, local, trip_share
+        - `car_category` (optional) — normalized kebab-case vehicle category
+
+        **Upstream:** `GET {PRONTO_API_BASE_URL}/user/enquiry/terms/?trip_type=&car_category=`
+      operationId: getEnquiryTerms
+      parameters:
+        - name: trip_type
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Trip type key used to select the correct terms template.
+        - name: car_category
+          in: query
+          required: false
+          schema:
+            type: string
+            description: Normalized kebab-case category
+        - $ref: '#/components/parameters/PartnerCodeHeader'
+      security:
+        - bearerAuth: []
+          partnerCode: []
+      responses:
+        '200':
+          description: Terms payload
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProxySuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/EnquiryTermsData'
+
+  /booking:
+    post:
+      tags: [booking]
+      summary: Create spot booking from package
+      description: |
+        Creates a spot booking for the customer, typically from a selected package
+        (or equivalent booking payload). Returns a booking id for confirmation /
+        history navigation.
+
+        **When used:** Package book CTA / booking submit after package selection.
+
+        **Auth:** Bearer JWT + `X-Partner-Code`.
+
+        **Notes:**
+        - Body is passed through to upstream.
+        - Client reads `data.booking_id` (or equivalent) on success.
+
+        **Upstream:** `POST {PRONTO_API_BASE_URL}/user/booking/`
+      operationId: createBooking
+      parameters:
+        - $ref: '#/components/parameters/PartnerCodeHeader'
+      security:
+        - bearerAuth: []
+          partnerCode: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingCreateRequest'
+      responses:
+        '200':
+          description: Booking created; client reads `data.booking_id`
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProxySuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/BookingCreateData'
+
+  /booking-history:
+    get:
+      tags: [booking]
+      summary: List booking history (paginated by offset)
+      description: |
+        Returns the customer's booking history for the Booking History screens
+        (list + detail source data), including status, route, fare, and related fields.
+
+        **When used:** Dashboard → Bookings list (and pagination / pull-to-refresh).
+
+        **Auth:** Bearer JWT + `X-Partner-Code`.
+
+        **Pagination:** `offset` query (string, default `"0"`) — offset-based paging
+        expected by upstream.
+
+        **Notes:** `data` may be a bare array or an object with `bookings` / `results` /
+        `data`. Completed bookings may expose a Duty Slip link in the UI.
+
+        **Upstream:** `GET {PRONTO_API_BASE_URL}/user/booking-history/?offset=`
+      operationId: listBookingHistory
+      parameters:
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: string
+            default: "0"
+          description: Pagination offset (upstream expects a string).
+        - $ref: '#/components/parameters/PartnerCodeHeader'
+      security:
+        - bearerAuth: []
+          partnerCode: []
+      responses:
+        '200':
+          description: |
+            `data` is an array or `{ bookings|results|data: [...] }`.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProxySuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        oneOf:
+                          - type: array
+                            items:
+                              $ref: '#/components/schemas/BookingHistoryItem'
+                          - type: object
+                            additionalProperties: true
+
+  /duty-slip:
+    get:
+      tags: [duty-slip]
+      summary: Get duty slip status / details for a booking
+      description: |
+        Loads duty-slip state for a completed booking — either pending (customer can
+        fill ratings + signature) or completed (view-only + PDF download URL).
+
+        **When used:** `/dutyslip?id=<booking_id>` page after opening Duty Slip from
+        booking history / booking detail.
+
+        **Auth:** Bearer JWT. Partner header may be forwarded when present.
+
+        **Query:** `booking_id` (required) — internal booking id (not display booking number).
+
+        **Upstream:** `GET {PRONTO_API_BASE_URL}/user/duty-slip/?booking_id=`
+      operationId: getDutySlip
+      parameters:
+        - name: booking_id
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Booking id used by the duty-slip page query `?id=`.
+        - $ref: '#/components/parameters/PartnerCodeHeader'
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Duty slip payload
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProxySuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/DutySlipGetData'
+    post:
+      tags: [duty-slip]
+      summary: Request signed PDF upload URL
+      description: |
+        Starts duty-slip submission by asking upstream for a **signed upload URL**.
+        The client generates the PDF on-device, then uploads it directly to storage
+        (see `PUT /external/duty-slip-upload`) — the PDF bytes do **not** go through
+        this BFF route.
+
+        **When used:** Duty slip form Submit after ratings + signature.
+
+        **Auth:** Bearer JWT.
+
+        **Flow:**
+        1. `POST /duty-slip` with `{ booking_id }` → `data.upload_url`
+        2. Client `PUT` PDF to `upload_url`
+        3. Subsequent `GET /duty-slip` shows completed state
+
+        **Upstream:** `POST {PRONTO_API_BASE_URL}/user/duty-slip/`
+      operationId: postDutySlipUploadUrl
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DutySlipPostRequest'
+      responses:
+        '200':
+          description: Signed upload URL
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProxySuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/DutySlipPostData'
+
+  /places/autocomplete:
+    get:
+      tags: [places]
+      summary: Places autocomplete
+      description: |
+        Place search suggestions for pickup / drop fields. The BFF calls Google Place
+        Autocomplete with the server-side API key so the key is not exposed in the app.
+
+        **When used:** Enquiry / booking address typeahead.
+
+        **Auth:** Typically public BFF (no partner JWT required for places).
+
+        **Notes:**
+        - Returns empty `data: []` when `input` length is &lt; 3.
+        - Suggestions include `placeId` used by `/places/details`.
+
+        **Upstream:** Google Places Autocomplete (via BFF).
+      operationId: placesAutocomplete
+      parameters:
+        - name: input
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+          description: Free-text search string from the address field.
+      responses:
+        '200':
+          description: Suggestions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PlaceSuggestion'
+
+  /places/details:
+    get:
+      tags: [places]
+      summary: Place details by placeId
+      description: |
+        Resolves a Google `placeId` (from autocomplete) into a formatted address and
+        lat/lng used when creating enquiries / bookings.
+
+        **When used:** After the user picks a suggestion from autocomplete.
+
+        **Auth:** Typically public BFF.
+
+        **Upstream:** Google Place Details (`formatted_address`, geometry) via BFF.
+      operationId: placesDetails
+      parameters:
+        - name: placeId
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Google Place ID from autocomplete.
+      responses:
+        '200':
+          description: Place details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/PlaceDetails'
+        '400':
+          description: Missing placeId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxyErrorEnvelope'
+
+  /version:
+    get:
+      tags: [meta]
+      summary: BFF deploy / version check
+      description: |
+        Lightweight health / deploy stamp for the Next.js BFF. Does **not** call the
+        Gryfl backend — useful for smoke checks after deploy (`curl .../version`).
+
+        **When used:** Ops / CI / manual verification; not a customer-facing feature.
+
+        **Auth:** Public.
+      operationId: getVersion
+      responses:
+        '200':
+          description: Version payload
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/VersionData'
+
+  # --- External (documented for completeness; not served by Next BFF) ---
+  /external/google-translate/v2:
+    post:
+      tags: [external]
+      summary: Google Translate (browser → Google)
+      description: |
+        Translates UI strings for non-English locales.
+
+        **Not a BFF route** — documentation placeholder only. The browser calls Google
+        directly from `TranslationContext`:
+        `POST https://translation.googleapis.com/language/translate/v2?key=...`
+
+        **When used:** Locale switch / first load of translated page strings.
+        English (`en`) skips the call.
+      operationId: googleTranslateV2
+      servers:
+        - url: https://translation.googleapis.com/language/translate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleTranslateRequest'
+      responses:
+        '200':
+          description: Google Translate response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      translations:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            translatedText:
+                              type: string
+
+  /external/duty-slip-upload:
+    put:
+      tags: [external]
+      summary: Upload duty-slip PDF to signed URL
+      description: |
+        Uploads the generated duty-slip PDF directly to object storage using the
+        signed URL from `POST /duty-slip`.
+
+        **Not a BFF route.** Client `PUT`s `application/pdf` to `upload_url`.
+
+        **When used:** Immediately after a successful duty-slip submit that returned
+        `data.upload_url`.
+
+        **Auth:** Embedded in the signed URL (time-limited); no Gryfl Bearer header.
+      operationId: putDutySlipPdf
+      servers:
+        - url: '{uploadUrl}'
+          variables:
+            uploadUrl:
+              default: https://storage.example/signed-url
+      requestBody:
+        required: true
+        content:
+          application/pdf:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '200':
+          description: Upload accepted (storage-dependent)
+        '201':
+          description: Upload created (storage-dependent)
