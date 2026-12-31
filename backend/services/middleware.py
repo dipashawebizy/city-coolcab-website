@@ -1,9 +1,11 @@
+from fnmatch import fnmatch
+
 from django.conf import settings
 from django.http import HttpResponse
 
 
 class CorsMiddleware:
-    """Minimal dependency-free CORS middleware for local frontend integration."""
+    """Minimal dependency-free CORS middleware for local and production frontend integration."""
 
     ALLOWED_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
     ALLOWED_HEADERS = "Accept, Authorization, Content-Type, X-Partner-Code"
@@ -14,11 +16,13 @@ class CorsMiddleware:
     def _allowed_origin(self, origin: str | None) -> str | None:
         if not origin:
             return None
+        normalized = origin.rstrip("/")
         configured = settings.CORS_ALLOWED_ORIGINS
         if "*" in configured:
             return origin
-        if origin in configured:
-            return origin
+        for pattern in configured:
+            if fnmatch(normalized, pattern.rstrip("/")):
+                return origin
         return None
 
     def __call__(self, request):
